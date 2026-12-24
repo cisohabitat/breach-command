@@ -3,7 +3,7 @@ import { attacks, scenarios, stages, hypotheses, scenarioDynamics, type Hypothes
 import { adversaryObjectives, sectorSystems, specialists, type SpecialistId } from "../command-systems.ts";
 import { decisionChoices, decisionLanguageFor, decisionText, decisionTitles, inSentence, sectorDecisionTerms } from "./content.ts";
 import { type DecisionChoice, type DecisionOption, type DiscriminatingRead, type Game, type GuidanceLevel, type HypothesisStanding, type KnownFacts, type LossCause, type ReadingOdds, type SectorRead, type TrainingPrompt } from "./types.ts";
-import { availableIn, carryModifier, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, hypothesisSources, procedureById, proceduresFor, stageOf } from "./rules.ts";
+import { responseRisk, availableIn, carryModifier, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, hypothesisSources, procedureById, proceduresFor, stageOf } from "./rules.ts";
 import { infrastructureTopologies } from "../phase8.ts";
 import { lit, msg, ref, scopedMsg, type Message } from "../i18n/message.ts";
 import { getEvidenceAssessment } from "../evidence-assessment.ts";
@@ -495,6 +495,7 @@ export function getLossReason(game: Game): { cause: LossCause; title: Message; d
   if (game.impact >= 100) return { cause: "impact", title: readsMsg("businessImpactReached"), detail: readsMsg("exposureGrewFaster") };
   if (game.continuity <= 0) return { cause: "continuity", title: readsMsg("theEssentialService"), detail: readsMsg("fellToZero", { scenarioDynamicsLabel: scenarioDynamics[game.scenario].label }) };
   if (game.sectorHealth <= 0) return { cause: "sector", title: readsMsg("reachedZero", { sector: ref(`sectorSystems.${game.scenario}.title`) }), detail: readsMsg("theSectorS") };
+  if (game.recoveryRules && game.responseChoices.length === 3 && responseRisk(game) >= 4) return { cause: "exposure", title: readsMsg("accessRemains"), detail: readsMsg("riskLimit", { risk: responseRisk(game) }) };
   return { cause: "window", title: readsMsg("theInvestigationWindow"), detail: readsMsg("of4Stages", { revealed: game.revealed.length, count: game.turns.length }) };
 }
 

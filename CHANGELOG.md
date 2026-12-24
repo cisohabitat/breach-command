@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.11.0, 24 December 2026
+
+- Track residual risk across the three response choices and warn before a recovery that leaves access open.
+- Require service of at least 60 for grade A and show the four parts of the final assessment. Preserve older operations with session 24 and issue BC14 challenges.
+
 ## 0.10.12, 24 December 2026
 
 - Update Next.js and eslint-config-next to 16.4.6 and patch cross-spawn, minimatch and both semver branches.

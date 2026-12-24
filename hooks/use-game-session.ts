@@ -998,7 +998,7 @@ export function useGameSession() {
         if (["won", "lost", "exercise"].includes(current.status)) setDebrief(true);
         return;
       }
-      loadGame().then(({ chooseBotAction }) => {
+      import("@/lib/game-bot").then(({ chooseBotAction }) => {
         if (cancelled || stateRef.current !== current) return;
         const action = chooseBotAction(current);
         setBotStatus(action.reason);

@@ -1,11 +1,11 @@
 {
   "training win rate": 92.2,
-  "training mean score": 81.1,
+  "training mean score": 78.7,
   "operational win rate": 83.8,
-  "operational mean score": 74.3,
+  "operational mean score": 72.4,
   "crisis win rate": 63.3,
-  "crisis mean score": 62.4,
+  "crisis mean score": 60.5,
   "command repeats within an act": 0,
   "inject repeats within an act": 0,
-  "crisis repeats within an act": 1.7
+  "crisis repeats within an act": 1.3
 }

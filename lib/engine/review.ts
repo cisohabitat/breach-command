@@ -47,6 +47,10 @@ export function getBeginnerReview(game: Game): BeginnerReview {
           ? emptySuccesses === 1 ? reviewMsg("noStageOneCheck") : reviewMsg("noStageChecks", { count: emptySuccesses })
           : reviewMsg("noCheckCompleted");
 
+  if (game.status === "lost" && getLossReason(game).cause === "exposure") {
+    const reason = getLossReason(game);
+    return { strength, gap: reason.title, concept: reason.detail, next: reviewMsg("verifyAccess") };
+  }
   const unsupported = turnCredits(game).filter(item => item.reason === "prediction" || item.reason === "unverified").length;
   if (game.scoringVersion === 2 && unsupported && unsupported * 2 >= tested.length) return {
     strength,
@@ -255,11 +259,13 @@ export function getScoreBreakdown(game: Game): ScoreBreakdown {
   const pace = clamp(25 - Math.max(0, game.turns.length - freeTurns(game)) * 3, 0, 25);
   const investigation = game.scoringVersion === 2 ? Math.round(pace * game.revealed.length / 4) : pace;
   const impact = Math.round((100 - game.impact) * 0.15);
-  const continuity = Math.round(((game.continuity + game.sectorHealth) / 2) * 0.15);
+  const service = Math.round(((game.continuity + game.sectorHealth) / 2) * 0.15);
+  const continuity = game.recoveryRules && game.responseChoices.length === 3
+    ? Math.min(service, Math.max(0, 15 - Math.ceil((60 - game.continuity) / 2))) : service;
   const decisionItems = [...game.decisions.map(item => item.quality), ...game.commandHistory.map(item => item.quality), ...game.setPieceHistory.map(item => item.quality)];
   const decisionQuality = decisionItems.length ? decisionItems.reduce((sum, quality) => sum + quality, 0) / (decisionItems.length * 5) : 0;
   const decisions = Math.round(decisionQuality * 15);
-  const response = Math.round(clamp(game.responseScore, 0, 55) / 55 * 20);
+  const response = game.recoveryRules && game.status === "lost" ? 0 : Math.round(clamp(game.responseScore, 0, 55) / 55 * 20);
   const tested = game.turns.filter(turn => turn.hypothesis && turn.hypothesisTarget);
   // A reading that was properly tested and came back empty is not a guess. The
   // player predicted, spent one of that reading's own sources and got a real
@@ -286,10 +292,10 @@ export function getScoreBreakdown(game: Game): ScoreBreakdown {
 
 export function getOutcome(game: Game) {
   const breakdown = getScoreBreakdown(game);
-  const grade = breakdown.total >= 82 ? "A" : breakdown.total >= 68 ? "B" : breakdown.total >= 52 ? "C" : "D";
+  const grade = breakdown.total >= 82 && (!game.recoveryRules || game.continuity >= 60) ? "A" : breakdown.total >= 68 ? "B" : breakdown.total >= 52 ? "C" : "D";
   const recovery = responseOptionsFor(game).recovery.find(option => option.id === game.responseChoices[2]);
   if (game.status === "won" && recovery) {
-    const title = game.continuity <= CONTINUITY_AT_RISK ? reviewMsg("recoveryServiceAtRisk") : recovery.residual === "High" ? reviewMsg("recoveryResidualRisk") : reviewMsg("responseComplete");
+    const title = game.recoveryRules && game.continuity < 60 ? reviewMsg("serviceCost") : game.continuity <= CONTINUITY_AT_RISK ? reviewMsg("recoveryServiceAtRisk") : recovery.residual === "High" ? reviewMsg("recoveryResidualRisk") : reviewMsg("responseComplete");
     return { grade, title, detail: reviewMsg("recoveryCondition", { continuity: game.continuity, sector: game.sectorHealth, residual: withForm(level(recovery.residual), "lower") }), breakdown };
   }
   const title = grade === "A" ? reviewMsg("controlledRecovery") : grade === "B" ? reviewMsg("stableWithResidual") : grade === "C" ? reviewMsg("costlyStabilisation") : reviewMsg("fragileRecovery");
@@ -332,9 +338,9 @@ export function getScoreRows(game: Game) {
   return [
     { id: "investigation", label: reviewMsg("investigation"), value: breakdown.investigation, maximum: 25, rule: game.scoringVersion === 2 ? reviewMsg("completionScore", { pace: clamp(25 - Math.max(0, turns - freeTurns(game)) * 3, 0, 25), confirmed: game.revealed.length, total: breakdown.investigation, free: freeTurns(game), count: turns }) : reviewMsg("fullMarksFor", { freeTurns: freeTurns(game), difficultiesTitle: difficulties[game.difficulty].title, count: turns }) },
     { id: "impact", label: reviewMsg("impactControl"), value: breakdown.impact, maximum: 15, rule: reviewMsg("risesAsFinal", { impact: game.impact }) },
-    { id: "continuity", label: reviewMsg("continuity"), value: breakdown.continuity, maximum: 15, rule: reviewMsg("andTheSector", { scenarioDynamicsLabel: scenarioDynamics[game.scenario].label, continuity: game.continuity, sectorHealth: game.sectorHealth }) },
+    { id: "continuity", label: reviewMsg("continuity"), value: breakdown.continuity, maximum: 15, rule: game.recoveryRules && game.responseChoices.length === 3 && game.continuity < 60 ? reviewMsg("serviceLimit", { continuity: game.continuity }) : reviewMsg("andTheSector", { scenarioDynamicsLabel: scenarioDynamics[game.scenario].label, continuity: game.continuity, sectorHealth: game.sectorHealth }) },
     { id: "decisions", label: reviewMsg("operationalDecisions"), value: breakdown.decisions, maximum: 15, rule: decided ? reviewMsg("averageQuality", { count: decided }) : reviewMsg("noDecisionsWere") },
-    { id: "response", label: reviewMsg("containmentRecovery"), value: breakdown.response, maximum: 20, rule: game.responseChoices.length === 3 ? responseRule(game) : game.status === "exercise" ? reviewMsg("notScoredThe") : reviewMsg("theResponsePhase") },
+    { id: "response", label: reviewMsg("containmentRecovery"), value: breakdown.response, maximum: 20, rule: game.recoveryRules && game.status === "lost" && game.responseChoices.length ? reviewMsg("responseFailed") : game.responseChoices.length === 3 ? responseRule(game) : game.status === "exercise" ? reviewMsg("notScoredThe") : reviewMsg("theResponsePhase") },
     { id: "hypothesis", label: reviewMsg(game.scoringVersion === 2 ? "hypothesisTesting" : "hypothesisAccuracy"), value: breakdown.hypothesis, maximum: 10, rule: game.scoringVersion === 2 ? turns ? reviewMsg("testingScore", { matched: game.turns.filter(turn => turn.hypothesisMatched).length, count: turns, credit: turnCredits(game).reduce((sum, item) => sum + item.credit, 0), points: breakdown.hypothesis }) : reviewMsg("testingNoChecks") : reviewMsg("fullCreditFor") },
   ];
 }

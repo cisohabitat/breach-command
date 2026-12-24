@@ -190,6 +190,8 @@ export type Game = {
   // turn that found a stage waits for its decision, and service above full
   // lowers starting impact. Absent on older operations, which keep their rules.
   rulesVersion?: 2;
+  /** Absent on operations begun before session 24. */
+  recoveryRules?: 1;
 };
 
 export type GameSetup = {
@@ -263,7 +265,7 @@ export type DiscriminatingRead = { level: "high" | "moderate" | "broad"; label: 
 
 // Why the operation ended, in its own terms. The investigation window is only
 // one of five ways to lose and was previously named for all of them.
-export type LossCause = "objective" | "impact" | "continuity" | "sector" | "window";
+export type LossCause = "exposure" | "objective" | "impact" | "continuity" | "sector" | "window";
 
 export type ScoreBreakdown = {
   investigation: number;

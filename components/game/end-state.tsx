@@ -68,7 +68,7 @@ export function EndState({ session }: { session: GameSession }) {
         </div>
         <StoryArt kind="endings" name="unresolved" />
         {voice}
-        <p className="resolution-note">{t("unresolvedStagesRemain")}</p>
+        {game.revealed.length < 4 && <p className="resolution-note">{t("unresolvedStagesRemain")}</p>}
         <ShareResult game={game} />
       </section>
     );

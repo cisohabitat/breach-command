@@ -206,6 +206,10 @@ export function DebriefDialog({ session }: { session: GameSession }) {
             <div><strong>{game.continuity}</strong><span>{getOperationalLabel(game)}</span></div>
           </div>
           <section className="score-card" id="debrief-score">
+            {game.recoveryRules && game.responseChoices.length === 3 && <p>{t("assessment", {
+              security: outcome.breakdown.impact + outcome.breakdown.response, service: outcome.breakdown.continuity,
+              investigation: outcome.breakdown.investigation + outcome.breakdown.hypothesis, leadership: outcome.breakdown.decisions,
+            })}</p>}
             <div className="score-breakdown">
               {getScoreRows(game).map(row => <div key={row.id}><span>{say(row.label)}</span><strong>{game.status === "exercise" && row.id === "response" ? t("notScored") : `${row.value}/${row.maximum}`}</strong><small>{say(row.rule)}</small></div>)}
             </div>

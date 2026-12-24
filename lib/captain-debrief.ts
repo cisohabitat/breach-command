@@ -13,8 +13,8 @@ export function captainDebriefFor(game: Game, grade?: string, recoveryRisk?: str
   const cause = game.objectiveProgress >= 100 ? "objective" : game.impact >= 100 ? "impact" : game.continuity <= 0 ? "continuity" : game.sectorHealth <= 0 ? "sector" : "window";
   // The owning game bundle supplies the published risk; importing the engine
   // here would duplicate it in the optional narration chunk.
-  const costly = game.continuity <= CONTINUITY_AT_RISK || recoveryRisk === "High";
-  const result = game.status === "won" ? costly && grade ? "reviewServices" : results[grade as keyof typeof results] : game.status === "exercise" ? "reviewExercise" : losses[cause];
+  const costly = (game.recoveryRules ? game.continuity < 60 : game.continuity <= CONTINUITY_AT_RISK) || recoveryRisk === "High";
+  const result = game.status === "won" ? costly && grade ? "reviewServices" : results[grade as keyof typeof results] : game.status === "exercise" ? "reviewExercise" : game.recoveryRules && cause === "window" && game.responseChoices.length === 3 ? "lost" : losses[cause];
   if (!result) return [];
   const decisions = { contain: "reviewContain", observe: "reviewObserve", attribute: "reviewAttribute", notify: "reviewNotify", act: "reviewAct" } as const;
   const good = game.decisions.find(decision => decision.quality >= 3);
