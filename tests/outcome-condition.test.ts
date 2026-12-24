@@ -15,13 +15,14 @@ test("a high score cannot praise service protection when recovery leaves service
   assert.equal(game.status, "won");
   assert.equal(game.continuity, CONTINUITY_AT_RISK);
   const outcome = getOutcome(game);
-  assert.equal(outcome.grade, "A");
+  assert.equal(outcome.grade, "B");
+  assert.equal(getOutcome({ ...game, recoveryRules: undefined }).grade, "A");
   assert.match(en(outcome.title), /service at risk/);
   assert.match(en(outcome.detail), /45\/100.*98\/100.*residual risk: low/);
   assert.doesNotMatch(en(outcome.detail), /strong operational judgement|balanced/);
   assert.equal(captainDebriefFor(game, outcome.grade, responseOptionsFor(game).recovery.find(option => option.id === game.responseChoices[2])?.residual)[0], "reviewServices");
   assert.equal(new Set(captainDebriefFor(game, outcome.grade)).size, 3);
-  const healthier = getOutcome({ ...game, continuity: CONTINUITY_AT_RISK + 1 });
+  const healthier = getOutcome({ ...game, continuity: 60 });
   assert.doesNotMatch(en(healthier.title), /service at risk/);
 });
 

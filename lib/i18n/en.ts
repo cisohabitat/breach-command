@@ -57,6 +57,8 @@ export const en = {
   "engine.variant.join": "{first} {rest}",
   // An operation's ending, and what the review suggests next: the assignment
   // screen shows both from the last operation's record, before the game loads.
+  "engine.reads.accessRemains": "Access survived recovery",
+  "engine.reads.riskLimit": "Residual risk reached {risk}. At 4 or more, the actor can return through an unverified path.",
   "engine.reads.theAdversaryCompleted": "The adversary completed its objective",
   "engine.reads.businessImpactReached": "Business impact reached its limit",
   "engine.reads.theEssentialService": "The essential service stopped",

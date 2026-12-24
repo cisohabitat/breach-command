@@ -10,7 +10,7 @@ import { type CarriedSource, type CommandEventId, type DecisionChoice, type Evid
 import { scopedMsg, type Message } from "../i18n/message.ts";
 import { words } from "./words.ts";
 import { evidenceRecordLink, newCorroboration } from "../evidence-assessment.ts";
-import { FAILED_CHECK, availableIn, breached, clamp, cooldownWindow, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, getModifierBreakdown, carryModifier, responseFit, responseOptionScore, decisionRollShift, ownSourceBonus, proceduresFor, responseOptionsFor, settle, shuffle, stageOf, SPECIALIST_EXHAUSTED_AT } from "./rules.ts";
+import { FAILED_CHECK, availableIn, breached, clamp, cooldownWindow, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, getModifierBreakdown, carryModifier, responseFit, responseRisk, responseOptionScore, decisionRollShift, ownSourceBonus, proceduresFor, responseOptionsFor, settle, shuffle, stageOf, SPECIALIST_EXHAUSTED_AT } from "./rules.ts";
 
 const transitionMsg = scopedMsg("engine");
 const rationaleMsg = scopedMsg("engine.rationale");
@@ -104,7 +104,7 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
     scenario,
     comparisonVersion: 2,
     scoringVersion: 2,
-    ...(legacyRules ? {} : { rulesVersion: 2 as const }),
+    ...(legacyRules ? {} : { rulesVersion: 2 as const, recoveryRules: 1 as const }),
     ...(setup.seed == null ? {} : { challengeVersion: CHALLENGE_VERSION }),
     difficulty,
     chain: scenarios[scenario].choices.map(options => options[random(options.length)]),
@@ -776,6 +776,7 @@ export function resolveResponse(game: Game, choice: string): Game {
   // A response option that spends the last of the service or the impact margin
   // loses the operation like any other step; the response is not exempt.
   if (breached(g)) settle(g, "lost");
+  else if (g.responseChoices.length === 3 && g.recoveryRules && responseRisk(g) >= 4) settle(g, "lost");
   else if (g.responseChoices.length === 3) {
     settle(g, "won");
     g.nodePosture = Object.fromEntries(Object.keys(g.nodePosture).map(node => [node, g.nodePosture[node] === "isolated" ? "restored" : g.nodePosture[node]]));

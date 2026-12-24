@@ -22,6 +22,7 @@ register(gameScreenMessages);
 // The final status names what ended a lost operation. It said "Window closed"
 // for all five endings, under a banner that said impact had reached its limit.
 const lossStatus: Record<LossCause, MessageKey> = {
+  exposure: "engine.reads.accessRemains",
   objective: "gameScreen.adversaryObjectiveReached",
   impact: "gameScreen.impactLimitReached",
   continuity: "gameScreen.essentialServiceStopped",

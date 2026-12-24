@@ -209,6 +209,18 @@ export function responseFit(game: Game, phaseIndex: number, choice: string) {
   return { preferred, objectiveAligned: objectiveResponses[game.objective][phaseIndex] === choice };
 }
 
+// Recompute from the recorded choices so a resumed operation and a preview
+// use the same facts. Only the last decision settles the accumulated risk.
+export function responseRisk(game: Game, next?: string) {
+  const profile = responseOptionsFor(game);
+  const phases = [profile.containment, profile.assurance, profile.recovery];
+  const choices = next ? [...game.responseChoices, next] : game.responseChoices;
+  return choices.reduce((risk, id, i) => {
+    const level = phases[i]?.find(item => item.id === id)?.residual;
+    return Math.max(0, risk + (level === "High" ? 2 : level === "Moderate" ? 1 : -1));
+  }, 0);
+}
+
 export function responseOptionScore(game: Game, phaseIndex: number, option: { id: string; score: number }) {
   const fit = responseFit(game, phaseIndex, option.id);
   return option.score + (fit.preferred ? 4 : 0) + (fit.objectiveAligned ? 4 : 0);

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { CAMPAIGN_KEY } from "../../lib/campaign";
 import { SESSION_KEY } from "../../lib/session";
-import { mapOfferGame, openWithSave, pendingDecisionGame } from "./fixtures";
+import { mapOfferGame, openWithSave, pendingDecisionGame, responsePhaseGame } from "./fixtures";
 
 // The game review of 25 October 2026: leaving an operation cost nothing, a
 // reload during the die's reveal drew the roll again, and Discard deleted a
@@ -70,4 +70,20 @@ test("an Ironman operation left open is recorded on the next visit", async ({ pa
   await page.reload();
   await expect(page.locator(".briefing-screen")).toBeVisible();
   expect(await trust(page)).toBe(42);
+});
+
+test("a warned recovery leaves access open and the debrief explains the loss", async ({ page }) => {
+  await openWithSave(page, responsePhaseGame());
+  await page.getByRole("button", { name: /^Resume “/ }).click();
+  const buttons = page.locator(".response-options > button");
+  await buttons.nth(2).click();
+  await expect(page.locator(".response-panel")).toContainText("Residual risk 2.");
+  await buttons.nth(2).click();
+  await expect(buttons.nth(2)).toContainText("This choice loses the operation");
+  await expect(buttons.first()).not.toContainText("This choice loses the operation");
+  await buttons.nth(2).click();
+  await expect(page.locator(".resolution-lost")).toContainText("Access survived recovery");
+  await page.locator(".resolution-lost button").first().click();
+  await expect(page.locator(".debrief-dialog")).toContainText("Residual risk reached 4");
+  await expect(page.locator(".score-card")).toContainText("Leadership");
 });

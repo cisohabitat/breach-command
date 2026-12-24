@@ -72,7 +72,11 @@ test("each sector's twenty-seven response paths resolve in containment, assuranc
       const first = resolveResponse(start, containment.id);
       const second = resolveResponse(first, assurance.id);
       const final = resolveResponse(second, recovery.id);
-      assert.equal(final.status, "won");
+      const risk = [containment, assurance, recovery].reduce((sum, option) =>
+        Math.max(0, sum + (option.residual === "Low" ? -1 : option.residual === "High" ? 2 : 1)), 0);
+      assert.equal(final.status, risk >= 4 ? "lost" : "won");
+      const legacy = resolveResponse({ ...second, recoveryRules: undefined }, recovery.id);
+      assert.equal(legacy.status, "won");
       assert.deepEqual(final.responseChoices, [containment.id, assurance.id, recovery.id]);
       assert.deepEqual(start.responseChoices, []);
     }

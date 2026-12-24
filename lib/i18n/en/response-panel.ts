@@ -3,6 +3,8 @@ import { catalogue } from "../catalogue.ts";
 // The strings of components/game/response-panel.tsx (app/page.tsx for page), loaded with it.
 export const responsePanelMessages = catalogue({
   responsePanel: {
+    "riskRule": "Residual risk {risk}. Low removes 1 (minimum 0), moderate adds 1, high adds 2. Finish below 4 to block re-entry. Keep service at 60 or above for grade A.",
+    "unsafe": "Access will survive. This choice loses the operation.",
     "responseSequence": "Response sequence",
     "recorded": " recorded",
     "sectorConstraint": "Sector constraint:",
