@@ -48,6 +48,17 @@ selection while preserving the installer guard. It applies to version updates;
 GitHub handles security updates separately. Any urgent exception to the
 installer's age policy requires explicit review.
 
+## Dependency check for 0.10.12
+
+On 24 December 2026 the full audit reported 14 findings. Next.js and
+eslint-config-next now use 16.4.6. The lockfile resolves cross-spawn to
+7.1.2 and semver to 6.3.2 and 7.8.6. The minimatch override covers versions
+from 7 through 11.0.9, leaving 3.x consumers alone. Version 11.0.13 also
+addresses [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w),
+which appeared during the upgrade. After a frozen install, both `pnpm audit`
+and `pnpm audit --prod` reported zero known vulnerabilities. The repository
+audit gate passed without using an exception.
+
 ## Reviewed exception: development lint dependency
 
 The original 16 October audit reported **one high advisory**:

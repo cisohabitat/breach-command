@@ -335,8 +335,10 @@ pnpm exec tsc --noEmit
 pnpm build
 ```
 
-Next.js and its lint configuration use 16.4.2; the lint tool's Zod dependency
-is pinned to patched 4.6.7 within the existing seven-day release-age policy.
+Next.js and its lint configuration use 16.4.6. The lockfile keeps patched
+versions of cross-spawn and both semver branches. The workspace overrides
+vulnerable minimatch releases while preserving the separate 3.x consumers.
+The seven-day release-age policy also applies to security updates.
 The [security review](docs/SECURITY-REVIEW.md) records the reviewed boundaries,
 production header policy and the one unfixed development-only lint advisory.
 The audit gate rejects new findings and a newly published fix for that exception.

@@ -7,6 +7,10 @@ import { register } from "@/lib/i18n";
 
 register(fieldGuideDialogMessages);
 
+function topic(title: string, description: string) {
+  return <section><h3>{title}</h3><p>{description}</p></section>;
+}
+
 export function FieldGuideDialog({ session }: { session: GameSession }) {
   const { glossaryTerms, plainLanguage } = glossary();
   const { t, rich } = useMessages("fieldGuideDialog");
@@ -33,29 +37,29 @@ export function FieldGuideDialog({ session }: { session: GameSession }) {
             </dl>
           </section>
           <div className="rules-grid">
-            <section><h3>{t("objective")}</h3><p>{t("revealFourHidden")}</p></section>
-            <section><h3>{t("hypothesesEvidence")}</h3><p>{t("recordOneExplanation")}</p></section>
-            <section><h3>{t("adaptiveAdversary")}</h3><p>{t("theActorEscalates")}</p></section>
-            <section><h3>{t("contextualDecisions")}</h3><p>{t("eachDiscoveryOffers")}</p></section>
-            <section><h3>{t("consequences")}</h3><p>{t("evidenceDecisionsDescribe")}</p></section>
-            <section><h3>{t("scoreRecovery")}</h3><p>{t("the100PointReview")}</p></section>
-            <section><h3>{t("savedSessions")}</h3><p>{t("yourCurrentInvestigation")}</p></section>
-            <section><h3>{t("briefingScreen.fastResolution")}</h3><p>{t("afterTurnOne")}</p></section>
-            <section><h3>{t("commandEvents")}</h3><p>{t("operationalInterruptionsTest")}</p></section>
-            <section><h3>{t("campaignProgression")}</h3><p>{t("completedIncidentsBest")}</p></section>
-            <section><h3>{t("sectorCondition")}</h3><p>{t("everySectorHas")}</p></section>
-            <section><h3>{t("teamDeployment")}</h3><p>{t("selectOneSpecialist")}</p></section>
-            <section><h3>{t("scopeIntensity")}</h3><p>{t("focusedChecksAre")}</p></section>
-            <section><h3>{t("advancedModes")}</h3><p>{t("dailyWeeklyIronman")}</p></section>
-            <section><h3>{t("infrastructureActions")}</h3><p>{t("selectingNodeChanges")}</p></section>
-            <section><h3>{t("evidenceCorrelation")}</h3><p>{t("successfulProceduresPreserve")}</p></section>
-            <section><h3>{t("sectorSetPieces")}</h3><p>{t("eachIncidentHas")}</p></section>
-            <section><h3>{t("campaignActs")}</h3><p>{t("tenIncidentsForm")}</p></section>
-            <section><h3>{t("evidenceWorkspace.caseTheory")}</h3><p>{t("declareWhatThe")}</p></section>
-            <section><h3>{t("campaignDirector")}</h3><p>{t("yourCommandPosture")}</p></section>
-            <section><h3>{t("mitreAttCk")}</h3><p>{t("everyTechniqueIn")}</p></section>
+            {topic(t("objective"), t("revealFourHidden"))}
+            {topic(t("hypothesesEvidence"), t("recordOneExplanation"))}
+            {topic(t("adaptiveAdversary"), t("theActorEscalates"))}
+            {topic(t("contextualDecisions"), t("eachDiscoveryOffers"))}
+            {topic(t("consequences"), t("evidenceDecisionsDescribe"))}
+            {topic(t("scoreRecovery"), t("the100PointReview"))}
+            {topic(t("savedSessions"), t("yourCurrentInvestigation"))}
+            {topic(t("briefingScreen.fastResolution"), t("afterTurnOne"))}
+            {topic(t("commandEvents"), t("operationalInterruptionsTest"))}
+            {topic(t("campaignProgression"), t("completedIncidentsBest"))}
+            {topic(t("sectorCondition"), t("everySectorHas"))}
+            {topic(t("teamDeployment"), t("selectOneSpecialist"))}
+            {topic(t("scopeIntensity"), t("focusedChecksAre"))}
+            {topic(t("advancedModes"), t("dailyWeeklyIronman"))}
+            {topic(t("infrastructureActions"), t("selectingNodeChanges"))}
+            {topic(t("evidenceCorrelation"), t("successfulProceduresPreserve"))}
+            {topic(t("sectorSetPieces"), t("eachIncidentHas"))}
+            {topic(t("campaignActs"), t("tenIncidentsForm"))}
+            {topic(t("evidenceWorkspace.caseTheory"), t("declareWhatThe"))}
+            {topic(t("campaignDirector"), t("yourCommandPosture"))}
+            {topic(t("mitreAttCk"), t("everyTechniqueIn"))}
             <section><h3>{t("runningItWith")}</h3><p>{rich("theAEducator", {  }, { a: chunk => <a href="/educators" target="_blank" rel="noopener">{chunk}</a> })}</p></section>
-            <section><h3>{t("portableBackup")}</h3><p>{t("settingsCanExport")}</p></section>
+            {topic(t("portableBackup"), t("settingsCanExport"))}
           </div>
         </div>
       </DialogContent>

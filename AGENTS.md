@@ -72,10 +72,11 @@ These instructions apply to the entire repository. Preserve the game as a polish
 
 ## Technical baseline
 
-- Release audit maintenance (0.10.6): Next.js / eslint-config-next 16.4.2 and
-  the bounded Zod 4.6.7 override address the October advisories. Both lint
-  consumers support Zod 4. Keep the seven-day age policy and security gate;
-  see `docs/SECURITY-REVIEW.md` for the affected advisories and review.
+- Release audit maintenance (0.10.12) uses Next.js and eslint-config-next
+  16.4.6. Keep the minimatch override scoped to affected versions and
+  preserve 3.x consumers. Check both semver branches after lockfile updates.
+  Keep the seven-day age policy and security gate. See
+  `docs/SECURITY-REVIEW.md` for the affected advisories.
 
 - Collection guidance in cases 4 and 10 names only published clocks and plan effects. Expert withholds that coaching. Rapid and Enterprise each still cost one turn; do not imply either skips sector decay. Preserve the collection rule tables and current challenge reproduction when improving these descriptions. The Bot's investigation uses public evidence, but command/sector quality and response score are internal metadata: describe balance figures as an assisted reference, not human completion rates or a public-only benchmark.
 

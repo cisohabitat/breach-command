@@ -6,6 +6,7 @@ release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
 ## 0.10.12, 24 December 2026
 
+- Update Next.js and eslint-config-next to 16.4.6 and patch cross-spawn, minimatch and both semver branches.
 - Protect the active operation across tabs with Web Locks. Opening another tab no longer records a withdrawal for a live Ironman operation in supported browsers.
 - Report failed writes to the personal record or balance counters during backup restoration.
 - Count leaving a played operation after importing another save as a withdrawal and keep the imported save available.
