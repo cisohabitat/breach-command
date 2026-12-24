@@ -218,6 +218,7 @@ for (const width of [320, 375, 430, 768, 810, 820, 834, 1024, 1080, 1194, 1280])
   const violations = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations);
   expect(violations).toEqual([]);
   const resumed = await page.context().newPage();
+  await page.close(); // Release the operation before resuming in the fresh tab.
   await resumed.goto("/play", { waitUntil: "networkidle" });
   await resumed.getByRole("button", { name: /^Resume “.+”$/ }).click();
   await expect(resumed.locator(".evidence-cards [data-confidence=strong]")).toHaveCount(2);

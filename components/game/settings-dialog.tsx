@@ -32,6 +32,15 @@ export function SettingsDialog({ session }: { session: GameSession }) {
   };
   const content = useRef<HTMLDivElement>(null);
 
+  function setting(id: string, title: string, description: string, checked: boolean, onChange: (value: boolean) => void) {
+    return (
+      <label htmlFor={id}>
+        <span><b>{title}</b><small>{description}</small></span>
+        <Switch id={id} checked={checked} onCheckedChange={onChange} />
+      </label>
+    );
+  }
+
   return (
     <Dialog open={settings} onOpenChange={setSettings}>
       <DialogContent
@@ -43,15 +52,15 @@ export function SettingsDialog({ session }: { session: GameSession }) {
       >
         <DialogHeader><DialogTitle>{t("shell.settings")}</DialogTitle><DialogDescription>{t("adjustFeedbackAccessibility")}</DialogDescription></DialogHeader>
         <div className="settings-list">
-          <label htmlFor="sound-setting"><span><b>{t("soundCues")}</b><small>{t("proceduralAudioFor")}</small></span><Switch id="sound-setting" checked={soundEnabled} onCheckedChange={setSoundEnabled} /></label>
-          <label htmlFor="music-setting"><span><b>{t("adaptiveScore")}</b><small>{t("sectorSpecificCommand")}</small></span><Switch id="music-setting" checked={musicEnabled} onCheckedChange={setMusic} /></label>
-          <label htmlFor="voice-setting"><span><b>{t("captainVoice")}</b><small>{t("voicePilot")}</small></span><Switch id="voice-setting" checked={voiceEnabled} onCheckedChange={setVoiceEnabled} /></label>
+          {setting("sound-setting", t("soundCues"), t("proceduralAudioFor"), soundEnabled, setSoundEnabled)}
+          {setting("music-setting", t("adaptiveScore"), t("sectorSpecificCommand"), musicEnabled, setMusic)}
+          {setting("voice-setting", t("captainVoice"), t("voicePilot"), voiceEnabled, setVoiceEnabled)}
           {settings && voiceEnabled && <CaptainVoiceTest />}
-          <label htmlFor="haptic-setting"><span><b>{t("hapticFeedback")}</b><small>{t("shortVibrationCues")}</small></span><Switch id="haptic-setting" checked={hapticsEnabled} onCheckedChange={setHapticsEnabled} /></label>
-          <label htmlFor="contrast-setting"><span><b>{t("highContrast")}</b><small>{t("strengthensBordersText")}</small></span><Switch id="contrast-setting" checked={highContrast} onCheckedChange={setHighContrast} /></label>
-          <label htmlFor="shortcut-setting"><span><b>{t("keyboardShortcuts")}</b><small>{t("fOpensThe")}</small></span><Switch id="shortcut-setting" checked={shortcutsEnabled} onCheckedChange={setShortcutsEnabled} /></label>
-          <label htmlFor="resolution-setting"><span><b>{t("fastResolution")}</b><small>{t("routineInline")}</small></span><Switch id="resolution-setting" checked={fastResolve} onCheckedChange={setFastResolve} /></label>
-          <label htmlFor="reflection-setting"><span><b>{t("confidenceReflection")}</b><small>{t("reflectionOptional")}</small></span><Switch id="reflection-setting" checked={reflectionEnabled} onCheckedChange={setReflectionEnabled} /></label>
+          {setting("haptic-setting", t("hapticFeedback"), t("shortVibrationCues"), hapticsEnabled, setHapticsEnabled)}
+          {setting("contrast-setting", t("highContrast"), t("strengthensBordersText"), highContrast, setHighContrast)}
+          {setting("shortcut-setting", t("keyboardShortcuts"), t("fOpensThe"), shortcutsEnabled, setShortcutsEnabled)}
+          {setting("resolution-setting", t("fastResolution"), t("routineInline"), fastResolve, setFastResolve)}
+          {setting("reflection-setting", t("confidenceReflection"), t("reflectionOptional"), reflectionEnabled, setReflectionEnabled)}
         </div>
         <a className="secondary-button full" href={`/practice?locale=${locale}`} target="_blank" rel="noopener noreferrer">{t("practiceDesk")}</a>
         <section className="local-telemetry"><div><span><b>{t("localBalanceRecord")}</b><small>{t("storedOnlyOn")}</small></span></div><p>{rich("strongStrongStarts", { operationsStarted: telemetry.operationsStarted, operationsFinished: telemetry.operationsFinished, wins: telemetry.wins, losses: telemetry.losses, exercises: telemetry.exercises, turns: telemetry.turns, revisions: telemetry.revisions }, { strong: chunk => <strong>{chunk}</strong> })}</p><ul className="first-session" aria-label={t("firstOperationOn")}>{describeFirstSession(telemetry).map((line, index) => <li key={index}>{say(line)}</li>)}</ul><button onClick={clearLocalRecord}>{t("clearLocalRecord")}</button></section>

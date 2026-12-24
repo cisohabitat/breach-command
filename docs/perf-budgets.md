@@ -1,6 +1,11 @@
 # Performance budgets
 
-Tailwind source scope (unreleased): utilities are generated from `app`,
+Release 0.10.12 keeps the existing limits. Sharing the repeated section
+and switch markup in the field guide and settings reduces the warmed
+script by 3,130 B on both screens. Local Chromium measured 1,180,292 B
+on assignments and 1,191,156 B during play with Next.js 16.4.6.
+
+Tailwind source scope (0.10.12): utilities are generated from `app`,
 `components` and `hooks` only. Words in the content tables and docs had
 produced eleven unused classes (`collapse`, `container`, `table` …); the linked
 sheet falls from 88,707 B to 86,169 B, and total style by the same 2,538 B.

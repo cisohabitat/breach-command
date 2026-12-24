@@ -4,6 +4,13 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.10.12, 24 December 2026
+
+- Update Next.js and eslint-config-next to 16.4.6 and patch cross-spawn, minimatch and both semver branches.
+- Protect the active operation across tabs with Web Locks. Opening another tab no longer records a withdrawal for a live Ironman operation in supported browsers.
+- Report failed writes to the personal record or balance counters during backup restoration.
+- Count leaving a played operation after importing another save as a withdrawal and keep the imported save available.
+
 ## 0.10.11, 25 October 2026
 
 - Align each response's figures under their meter names on phones and tablets. Stacked in a narrow cell, the figure sat at the cell's end beside the next meter's name and read as its value.

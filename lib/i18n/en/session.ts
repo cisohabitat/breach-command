@@ -30,6 +30,7 @@ export const sessionMessages = catalogue({
     "saveUnreadable": "The saved operation on this device could not be read and has been removed. Campaign progress is not affected.",
     "storageVisit": "This browser is not allowing saved data, so progress from this visit will not be kept.",
     "campaignUnreadable": "Campaign progress on this device could not be read, so a new campaign has started.",
+    "operationBusy": "Another tab is running an operation. Return to that tab or close it before continuing.",
     "resumeChanged": "That operation was finished or replaced in another tab.",
     "ironmanWithdrawn": "An Ironman operation left unfinished is recorded as a loss.",
     "storageMemory": "This browser is not allowing saved data, so this operation is being played from memory only.",

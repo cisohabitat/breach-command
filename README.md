@@ -8,7 +8,15 @@ See [the atlas guide](public/art/icons/README.md) for its layout and provenance.
 Breach Command is a public, single-player incident-response card game played against a rule-based computer Incident Captain. Its scenarios, wording, characters, systems and presentation are original and fictional.
 
 Play the current release at [breach-command.vercel.app](https://breach-command.vercel.app).
-Release **0.10.9**: see the [release notes](CHANGELOG.md#0109-24-october-2026).
+See the [release notes for 0.10.12](CHANGELOG.md#01012-24-december-2026).
+
+In browsers with Web Locks, one tab at a time can run an operation. Return to
+that tab to continue. Opening the game elsewhere leaves an active Ironman
+operation alone. Closing its tab after playing a turn still counts as a
+withdrawal. Older browsers without Web Locks should use a single game tab.
+
+If a backup cannot be fully saved, the restore panel warns you. Keep the
+backup until you have confirmed the restored progress survives a reload.
 
 The **Practice desk**, at `/practice`, offers four short exercises with three
 decisions each: bounded signals, confidence in causal explanations and containment
@@ -327,8 +335,10 @@ pnpm exec tsc --noEmit
 pnpm build
 ```
 
-Next.js and its lint configuration use 16.4.2; the lint tool's Zod dependency
-is pinned to patched 4.6.7 within the existing seven-day release-age policy.
+Next.js and its lint configuration use 16.4.6. The lockfile keeps patched
+versions of cross-spawn and both semver branches. The workspace overrides
+vulnerable minimatch releases while preserving the separate 3.x consumers.
+The seven-day release-age policy also applies to security updates.
 The [security review](docs/SECURITY-REVIEW.md) records the reviewed boundaries,
 production header policy and the one unfixed development-only lint advisory.
 The audit gate rejects new findings and a newly published fix for that exception.
