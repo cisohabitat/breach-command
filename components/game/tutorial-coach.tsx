@@ -1,5 +1,5 @@
 import { ArrowRight, Check, X } from "lucide-react";
-import type { Game } from "@/lib/advanced-game";
+import { getLead, type Game } from "@/lib/advanced-game";
 import { useMessages } from "@/hooks/use-messages";
 import { tutorialCoachMessages } from "@/lib/i18n/en/tutorial-coach";
 import { register } from "@/lib/i18n";
@@ -7,7 +7,7 @@ import { register } from "@/lib/i18n";
 register(tutorialCoachMessages);
 
 export function TutorialCoach({ game, workspace, onNavigate, onDismiss, focused }: { game: Game; workspace: "command" | "investigate" | "briefing"; onNavigate: () => void; onDismiss: () => void; focused: boolean }) {
-  const { t } = useMessages("tutorialCoach");
+  const { t, say } = useMessages("tutorialCoach");
   const steps = [
     { done: !!game.hypothesis, title: t("formAWorking"), detail: t("chooseTheAccess") },
     { done: game.turns.length > 0, title: t("planAnEvidence"), detail: t("selectAProcedure") },
@@ -16,7 +16,7 @@ export function TutorialCoach({ game, workspace, onNavigate, onDismiss, focused 
   ];
   const current = steps.findIndex(step => !step.done);
   const nextMove = current === 0
-    ? workspace === "investigate" ? t("chooseTheExplanation") : t("openInvestigateThen")
+    ? workspace === "investigate" ? t("chooseTheExplanation") : say(getLead(game))
     : current === 1
       ? workspace === "investigate" ? t("chooseAProcedure") : t("openInvestigateAnd")
       : current === 2
@@ -40,8 +40,8 @@ export function TutorialCoach({ game, workspace, onNavigate, onDismiss, focused 
   return (
     <section className="tutorial-coach" aria-label={t("commandAcademyTutorial")}>
       <div className="tutorial-head"><div><span className="eyebrow">{t("commandAcademy")}</span><strong>{current < 0 ? t("fieldQualificationComplete") : t("stepOf", { current: current + 1, steps: steps.length })}</strong></div><button onClick={onDismiss} aria-label={t("dismissTutorial")}><X size={17} /></button></div>
-      <div className="tutorial-steps">{steps.map((step, index) => (!focused || current < 0 || index === current) && <div key={step.title} className={step.done ? "done" : index === current ? "current" : ""}><span>{step.done ? <Check size={14} /> : index + 1}</span><p><strong>{step.title}</strong><small>{step.detail}</small></p></div>)}</div>
-      <div className="tutorial-next"><div><span className="eyebrow">{t("yourNextMove")}</span><p>{nextMove}</p></div>{actionLabel && <button onClick={current < 0 ? onDismiss : onNavigate}>{actionLabel} <ArrowRight size={16} /></button>}</div>
+      <div className="tutorial-steps">{steps.map((step, index) => (!focused || current < 0 || index === current) && <div key={step.title} className={step.done ? "done" : index === current ? "current" : ""}><span>{step.done ? <Check size={14} /> : index + 1}</span><p><strong>{step.title}</strong>{(current !== 0 || index !== 0) && <small>{step.detail}</small>}</p></div>)}</div>
+      <div className="tutorial-next"><div><span className="eyebrow">{current === 0 ? t("currentIntelligence") : t("yourNextMove")}</span><p>{nextMove}</p></div>{actionLabel && <button onClick={current < 0 ? onDismiss : onNavigate}>{actionLabel} <ArrowRight size={16} /></button>}</div>
     </section>
   );
 }

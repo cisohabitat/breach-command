@@ -47,10 +47,10 @@ export function CommandWorkspace({ session }: { session: GameSession }) {
         {/* What needs the player is an entry in the log like the rest, the order
             marked by its rule and its link in the text. A boxed "Next action" with
             a button on the right was the stock empty-state call to action. */}
-        <section className="situation-log lead-log" aria-label={t("currentIntelligence")}>
+        {(!tutorial || game.hypothesis || game.pendingDecision || game.pendingCommand || game.pendingSetPiece) && <section className="situation-log lead-log" aria-label={t("currentIntelligence")}>
           <div className="sit-entry"><span className="sit-label">{t("currentIntelligence")}</span><div className="sit-body"><p className="sit-lead">{say(getLead(game))}</p></div></div>
           {!tutorial && !game.pendingDecision && !game.pendingCommand && !game.pendingSetPiece && <div className="sit-entry sit-order"><span className="sit-label">{t("nextAction")}</span><div className="sit-body"><p>{rich("strongBuildAnd", {  }, { strong: chunk => <strong>{chunk}</strong> })}</p><button className="sit-link" onClick={() => setActiveWorkspace("investigate")}>{t("openInvestigate")}<ArrowRight size={15} /></button></div></div>}
-        </section>
+        </section>}
       </>))}
 
       <section className={`attack-section ${game.status === "won" ? "resolved" : ""}`} hidden={activeWorkspace !== "command"}>

@@ -1846,13 +1846,24 @@ html,body {
   grid-column:1/-1;
   margin:0;
 }
-/* The mission brief runs to six readouts, so on a phone its one button sat a
-   screen and a half below the first view. It stays in reach the same way. */
+/* Only the paper scrolls, so neither the text nor keyboard focus can
+   pass behind Assume command, even when the voice caption arrives late. */
+.game-dialog.cinematic-briefing {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.briefing-scroll {
+  min-height:0;
+  overflow-y:auto;
+  display:grid;
+  grid-auto-rows:max-content;
+  gap:1rem;
+  padding:4px;
+  scroll-padding:6px;
+}
 .cinematic-briefing>.primary-button {
-  position:sticky;
-  bottom:0;
-  /* The solid shadow below reaches past the button's edges, so the borders of
-     the cards scrolling under it no longer show either side of it. */
+  flex:none;
   box-shadow:none;
 }
 /* Compact operational labels sit on the caption step; card and option titles on the body step. */

@@ -1,5 +1,5 @@
 import { evidenceRecordLink, newCorroboration } from "./evidence-assessment.ts";
-import { SECTOR_ALERT_AT, attacks, availableIn, commandEvents, getHypothesisStanding, getMapActionEffect, getSectorAlert, sectorSystems, getObjectiveRead, getReadingOdds, hypotheses, hypothesisSources, infrastructureTopologies, proceduresFor, responseOptionsFor, setPieceById, sourceSeesReading, specialists, type AdversaryObjectiveId, type DecisionChoice, type Game, type HypothesisId, type MapAction, type ProcedurePlan, type SetPieceChoice } from "./advanced-game.ts";
+import { adversaryObjectives, SECTOR_ALERT_AT, attacks, availableIn, commandEvents, getHypothesisStanding, getMapActionEffect, getSectorAlert, sectorSystems, getObjectiveRead, getReadingOdds, hypotheses, hypothesisSources, infrastructureTopologies, proceduresFor, responseOptionsFor, setPieceById, sourceSeesReading, specialists, type AdversaryObjectiveId, type DecisionChoice, type Game, type HypothesisId, type MapAction, type ProcedurePlan, type SetPieceChoice } from "./advanced-game.ts";
 import { lit, scopedMsg, withForm, type Message } from "./i18n/message.ts";
 
 const botMsg = scopedMsg("engine.bot");
@@ -178,8 +178,10 @@ export function chooseBotAction(game: Game): BotAction {
   }
 
   const objectiveRead = getObjectiveRead(game);
-  if (!game.caseTheory && objectiveRead.confidence !== "LOW") {
-    return { type: "case-theory", objective: game.objective, reason: botMsg("caseTheory", { objective: withForm(objectiveRead.title, "lower") }) };
+  if (!game.caseTheory && objectiveRead.signal) {
+    const interpretation = { archive: "exfiltration", failover: "disruption", approvals: "fraud", returns: "espionage", inventory: "preposition" } as const;
+    const objective = interpretation[objectiveRead.signal];
+    return { type: "case-theory", objective, reason: botMsg("caseTheory", { objective: lit(adversaryObjectives[objective].title, "lower") }) };
   }
 
   const correlation = nextCorrelation(game);

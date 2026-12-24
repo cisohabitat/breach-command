@@ -50,7 +50,7 @@ export function EvidenceWorkspace({ game, onLocate, onCorrelate, onTheory, voice
       <details className="theory-guide decision-primer" open={game.difficulty !== "training" || game.mode === "expert" || confirmed >= 2 || !!game.caseTheory}>
         <summary>{t("theoryWhenReady")}</summary>
         <div className="case-theory">
-        <div><span><strong>{t("caseTheory")}</strong><small>{t("declareIntentThen")}{objective.confidence === "LOW" ? t("theObjectiveCan") : t("currentAssessmentConfidence", { objectiveTheoryTitle: objectiveTheory[game.objective].title.toLowerCase(), confidence: say(withForm(level(objective.confidence), "lower")) })}</small></span></div>
+        <div><span><strong>{t("caseTheory")}</strong><small>{t("declareIntentThen")}{objective.confidence === "LOW" ? t("theObjectiveCan") : game.difficulty !== "training" || game.mode === "expert" ? <>{say(objective.title)}. {say(objective.detail)}</> : t("currentAssessmentConfidence", { objectiveTheoryTitle: objectiveTheory[game.objective].title.toLowerCase(), confidence: say(withForm(level(objective.confidence), "lower")) })}</small></span></div>
         <div>{(Object.keys(adversaryObjectives) as AdversaryObjectiveId[]).map(id => <button key={id} className={game.caseTheory === id ? "active" : ""} aria-pressed={game.caseTheory === id} disabled={!!game.pendingDecision || !!game.pendingCommand || !!game.pendingSetPiece} onClick={() => onTheory(id)}><strong>{objectiveTheory[id].title}{game.caseTheory === id && <b className="plan-selected">{t("endState.recorded")}</b>}</strong><small>{objectiveTheory[id].question}</small></button>)}</div>
       </div>
       </details>

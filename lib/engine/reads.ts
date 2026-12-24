@@ -1,6 +1,7 @@
 // Everything shown to the player during an operation. Nothing here may read the hidden chain beyond what has been revealed, with the Training clue as the single stated exception.
 import { attacks, scenarios, stages, hypotheses, scenarioDynamics, type HypothesisId } from "../game.ts";
-import { adversaryObjectives, sectorSystems, specialists, type SpecialistId } from "../command-systems.ts";
+import { objectiveTheory } from "../phase9.ts";
+import { objectiveForScenario, adversaryObjectives, sectorSystems, specialists, type SpecialistId } from "../command-systems.ts";
 import { decisionChoices, decisionLanguageFor, decisionText, decisionTitles, inSentence, sectorDecisionTerms } from "./content.ts";
 import { type DecisionChoice, type DecisionOption, type DiscriminatingRead, type Game, type GuidanceLevel, type HypothesisStanding, type KnownFacts, type LossCause, type ReadingOdds, type SectorRead, type TrainingPrompt } from "./types.ts";
 import { responseRisk, availableIn, carryModifier, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, hypothesisSources, procedureById, proceduresFor, stageOf } from "./rules.ts";
@@ -42,10 +43,38 @@ export function getAttributionRead(game: Game): { title: Message; confidence: st
   return { title: lit(profile.title), confidence: "ATTRIBUTED", detail: lit(profile.description) };
 }
 
-export function getObjectiveRead(game: Game): { title: Message; detail: Message; confidence: string } {
+// The two plausible intents are fixed by the sector. Their order never
+// signals which one is correct. Only confirmed stages release observations.
+const signals = {
+  exfiltration: "archive", disruption: "failover", fraud: "approvals",
+  espionage: "returns", preposition: "inventory",
+} as const;
+
+function observation(signal: typeof signals[keyof typeof signals], strong: boolean) {
+  switch (signal) {
+    case "archive": return strong ? readsMsg("archiveMore") : readsMsg("archive");
+    case "failover": return strong ? readsMsg("failoverMore") : readsMsg("failover");
+    case "approvals": return strong ? readsMsg("approvalsMore") : readsMsg("approvals");
+    case "returns": return strong ? readsMsg("returnsMore") : readsMsg("returns");
+    case "inventory": return strong ? readsMsg("inventoryMore") : readsMsg("inventory");
+  }
+}
+
+export function getObjectiveRead(game: Game) {
   if (game.revealed.length < 2) return { title: readsMsg("objectiveUnconfirmed"), detail: readsMsg("collectEvidenceAcross"), confidence: "LOW" };
-  const objective = adversaryObjectives[game.objective];
-  return { title: lit(objective.title), detail: lit(objective.tell), confidence: game.revealed.length >= 3 ? "HIGH" : "MODERATE" };
+  const strong = game.revealed.length >= 3;
+  const confidence = strong ? "HIGH" : "MODERATE";
+  const signal = signals[game.objective];
+  if (game.difficulty === "training" && game.mode !== "expert") {
+    const objective = adversaryObjectives[game.objective];
+    return { title: lit(objective.title), detail: lit(objective.tell), confidence, signal };
+  }
+  const candidates = [0, 1].map(i => lit(objectiveTheory[objectiveForScenario(game.scenario, i)].title));
+  return {
+    title: readsMsg("competing", { first: candidates[0], second: candidates[1] }),
+    detail: observation(signal, strong),
+    confidence, signal,
+  };
 }
 
 export function getLead(game: Game) {

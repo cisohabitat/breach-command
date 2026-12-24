@@ -18,6 +18,11 @@ test.describe("keyboard play", () => {
       await page.locator(".start-button").click();
       const brief = page.locator(".cinematic-briefing");
       await expect(brief).toBeFocused();
+      const scrollArea = brief.locator(".briefing-scroll");
+      await expect(brief.locator(".briefing-first-move")).toBeInViewport();
+      const area = await scrollArea.boundingBox();
+      const command = await brief.locator(".primary-button").boundingBox();
+      expect(area && command && area.y + area.height <= command.y + 1).toBe(true);
       const context = brief.locator(".briefing-more > summary");
       // Reach the context through the actual tab order, with no focus/scroll
       // shortcut that could hide the pinned footer's obstruction.
