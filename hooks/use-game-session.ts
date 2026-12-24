@@ -364,9 +364,10 @@ export function useGameSession() {
   }
 
   async function resume(session: SavedSession) {
+    // Prime the player during the click, before the lock request yields.
+    if (voiceEnabled) unlockCaptainAudio();
     if (!await claimSlot()) return;
     setCampaignChange([]);
-    if (voiceEnabled) unlockCaptainAudio();
     importedRef.current = null;
     recordedRef.current = false;
     learningId.current = session.learningId ?? crypto.randomUUID();

@@ -75,6 +75,7 @@ test("response confidence is optional, snapshots public evidence and survives Re
   }, serialiseSession(initial, false, false));
   await page.goto("/play", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /^Resume “.+”$/ }).click();
+  await expect(page.locator(".response-panel")).toBeVisible();
   const key = await page.evaluate(() => JSON.parse(localStorage.getItem("breach-command.session")!).learningId);
   expect(key).toBeTruthy();
   const panel = page.locator(".response-panel");
