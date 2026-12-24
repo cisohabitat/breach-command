@@ -479,7 +479,8 @@ test("response reactions describe accepted risk without interrupting the next de
   await voice.getByRole("button", { name: "Listen", exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.captainSpeechProbe.lines.at(-1))).toBe(captainVoiceMessages["captainVoice.assuranceModerate"]);
   await page.locator(".response-options > button").nth(2).click();
-  await expect(voice).toContainText(captainVoiceMessages["captainVoice.recoveryModerate"]);
+  await expect(page.locator(".resolution-lost")).toContainText("Access survived recovery");
+  await expect(voice).toContainText(captainVoiceMessages["captainVoice.lost"]);
 
   // Quickly advancing never starts stale reaction speech from an earlier phase.
   await openWithSave(page, responsePhaseGame(), false, voicePreferences);
@@ -491,6 +492,11 @@ test("response reactions describe accepted risk without interrupting the next de
   expect(await page.evaluate(() => window.captainSpeechProbe.lines)).toEqual([]);
   await voice.getByRole("button", { name: "Listen", exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.captainSpeechProbe.lines)).toEqual([captainVoiceMessages["captainVoice.assuranceLow"]]);
+
+  // The same patch after isolation and verification succeeds.
+  await page.locator(".response-options > button").nth(2).click();
+  await expect(page.locator(".resolution-won")).toBeVisible();
+  await expect(voice).toContainText(captainVoiceMessages["captainVoice.recoveryModerate"]);
 });
 
 test("resuming historical evidence choices does not replay their reactions", async ({ page }) => {
