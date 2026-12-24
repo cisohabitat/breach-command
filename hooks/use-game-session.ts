@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { claimOperation } from "@/lib/operation-lock";
 import { DICE_ROLL_MS, DICE_REVEAL_MS } from "@/lib/dice-timing";
 import type {
   Difficulty,
@@ -218,10 +219,71 @@ export function useGameSession() {
     if (!writeStored(CAMPAIGN_KEY, JSON.stringify(updated))) setStorageNotice(msg("session.campaignNotKept"));
   }
 
+  const releaseOperation = useRef<(() => void) | null>(null);
+  function releaseSlot() {
+    releaseOperation.current?.();
+    releaseOperation.current = null;
+  }
+  useEffect(() => {
+    // A restored history entry must reacquire ownership before writing.
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) location.reload(); };
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("pagehide", releaseSlot);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("pagehide", releaseSlot);
+      releaseSlot();
+    };
+  }, []);
+
+  const recoverIronman = useEffectEvent(() => recoverAbandonedOperation());
+
+  function recoverAbandonedOperation() {
+    const ironman = readStored(IRONMAN_OPEN_KEY);
+    if (ironman === null) return;
+    try {
+      const left = parseSaveJson(ironman) as { scenario?: unknown; seed?: unknown };
+      if (Number.isInteger(left.scenario) && (left.seed === null || Number.isSafeInteger(left.seed))) {
+        const updated = recordCampaignWithdrawal(freshCampaign(), { scenario: left.scenario as number, seed: left.seed as number | null });
+        campaignRef.current = updated;
+        setCampaign(updated);
+        const kept = writeStored(CAMPAIGN_KEY, JSON.stringify(updated));
+        setStorageNotice(msg(kept ? "session.ironmanWithdrawn" : "session.campaignNotKept"));
+        if (!kept) return;
+      }
+    } catch { /* An unreadable marker records nothing. */ }
+    removeStored(IRONMAN_OPEN_KEY);
+  }
+
+  async function claimSlot(importing = false) {
+    const release = await claimOperation();
+    if (!release) {
+      if (importing) setBackupMessage(msg("session.operationBusy"));
+      else setStorageNotice(msg("session.operationBusy"));
+      return false;
+    }
+    releaseOperation.current = release;
+    recoverAbandonedOperation();
+    // The owner may have closed before this tab received its storage event.
+    const raw = readStored(SESSION_KEY);
+    if (!importing && !(savedSession && savedSession === unsavedRef.current) && (savedSession || raw !== newerSaveRef.current)) {
+      const current = raw && loadedGame().session.parseSession(raw);
+      if (!current || current.savedAt !== savedSession?.savedAt || current.learningId !== savedSession.learningId) {
+        setSavedSession(current || null);
+        setStorageNotice(msg("session.resumeChanged"));
+        releaseSlot();
+        return false;
+      }
+    }
+    return true;
+  }
+
   // Discarding a saved operation is leaving it.
-  function discardSavedSession() {
+  async function discardSavedSession() {
+    if (!await claimSlot()) return;
     if (savedSession) withdraw(savedSession.game);
     clearStoredSession();
+    releaseSlot();
   }
 
   // What the save slot holds for an operation. Written as soon as a turn
@@ -245,6 +307,7 @@ export function useGameSession() {
       setStorageNotice(msg("session.gameLoadFailed"));
       return;
     }
+    if (!await claimSlot()) return;
     // Starting another incident replaces a saved one, which is leaving it.
     if (savedSession) withdraw(savedSession.game);
     clearStoredSession();
@@ -300,17 +363,8 @@ export function useGameSession() {
     scrollToTop();
   }
 
-  function resume(session: SavedSession) {
-    // Another tab may have finished or replaced this operation since the card
-    // was shown; resuming it would record the same operation a second time.
-    const stored = readStored(SESSION_KEY);
-    const current = stored === null ? null : loadedGame().session.parseSession(stored);
-    const same = !!current && current.learningId === session.learningId && current.game.scenario === session.game.scenario && current.game.turns.length === session.game.turns.length;
-    if (storageWritable() && !same && session !== unsavedRef.current) {
-      setSavedSession(current && (current.game.status === "playing" || current.game.status === "response") ? current : null);
-      setStorageNotice(msg("session.resumeChanged"));
-      return;
-    }
+  async function resume(session: SavedSession) {
+    if (!await claimSlot()) return;
     setCampaignChange([]);
     if (voiceEnabled) unlockCaptainAudio();
     importedRef.current = null;
@@ -573,6 +627,7 @@ export function useGameSession() {
 
   async function importProgress() {
     await loadGame();
+    if (!game && !await claimSlot(true)) return;
     try {
       const payload = parseSaveJson(backupInput) as { format?: string; campaign?: unknown; session?: string | null; telemetry?: unknown; ledger?: unknown };
       if (payload.format !== "breach-command-backup") throw new Error("format");
@@ -587,23 +642,25 @@ export function useGameSession() {
       setCampaign(nextCampaign);
       campaignRef.current = nextCampaign;
       const storedCampaign = writeStored(CAMPAIGN_KEY, JSON.stringify(nextCampaign));
+      let storedTelemetry = true;
+      let storedLedger = true;
       // The local record travels with the backup so a tester's device can be
       // read back; an older backup without one leaves this device's record alone.
       if (payload.telemetry && typeof payload.telemetry === "object") {
         const restoredTelemetry = parseTelemetry(payload.telemetry);
-        writeTelemetry(restoredTelemetry);
+        storedTelemetry = writeTelemetry(restoredTelemetry);
         setTelemetry(restoredTelemetry);
       }
       // The personal record travels the same way; an older backup without one
       // leaves this device's record alone.
       if (Array.isArray(payload.ledger)) {
         const restoredLedger = parseLedger(payload.ledger, scenarios.length);
-        writeLedger(restoredLedger);
+        storedLedger = writeLedger(restoredLedger);
         setLedger(restoredLedger);
       }
       let storedSession = true;
       if (restoredSession) {
-        storedSession = parkNewerSave() && writeStored(SESSION_KEY, loadedGame().session.serialiseSession(restoredSession.game, restoredSession.guided, restoredSession.fastResolve, restoredSession.learningId));
+        storedSession = parkNewerSave() && writeStored(SESSION_KEY, JSON.stringify(restoredSession));
         if (!storedSession) setStorageNotice(msg("session.storageMemory"));
         unsavedRef.current = storedSession ? null : restoredSession;
         setSavedSession(restoredSession);
@@ -611,12 +668,13 @@ export function useGameSession() {
         // one, and returning to assignments would delete it. Hold it until then.
         importedRef.current = game ? restoredSession : null;
       }
-      if (!storedCampaign || !storedSession) setBackupMessage(msg("session.restoredNoStorage"));
+      if (!storedCampaign || !storedSession || !storedLedger || !storedTelemetry) setBackupMessage(msg("session.restoredNoStorage"));
       else if (typeof payload.session === "string" && !restoredSession) setBackupMessage(msg("session.restoredWithoutSession"));
       else if (restoredSession && game) setBackupMessage(msg("session.restoredReturn"));
       else if (restoredSession) setBackupMessage(msg("session.restoredReady"));
       else setBackupMessage(msg("session.restored"));
     } catch { setBackupMessage(msg("session.backupNotRecognised")); }
+    finally { if (!game) releaseSlot(); }
   }
 
   // Daily operation gives every commander the same case today, so choosing it
@@ -684,7 +742,7 @@ export function useGameSession() {
 
   // Sets up the assignment the review or the landing page suggested.
   function playRecommended(next: LastOperation["next"]) {
-    resetToBriefing();
+    if (game) resetToBriefing();
     setScenarioChoice(next.scenario);
     setDifficulty(next.difficulty);
   }
@@ -699,14 +757,14 @@ export function useGameSession() {
     setCampaignChange([]);
     const imported = importedRef.current;
     importedRef.current = null;
+    withdraw(stateRef.current);
     if (imported) {
-      if (parkNewerSave()) writeStored(SESSION_KEY, loadedGame().session.serialiseSession(imported.game, imported.guided, imported.fastResolve, imported.learningId));
-      else setStorageNotice(msg("session.storageMemory"));
+      if (unsavedRef.current === imported && parkNewerSave() && writeStored(SESSION_KEY, JSON.stringify(imported))) unsavedRef.current = null;
       setSavedSession(imported);
     } else {
-      withdraw(stateRef.current);
       clearStoredSession();
     }
+    releaseSlot();
     setGame(null);
     setNewConfirm(false);
     setQuestion(null);
@@ -828,19 +886,17 @@ export function useGameSession() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const loadTimer = setTimeout(() => {
       const stored = readStored(CAMPAIGN_KEY);
-      let loaded = parseCampaign(stored, scenarios.length);
-      const ironman = readStored(IRONMAN_OPEN_KEY);
-      if (ironman !== null) {
-        try {
-          const left = parseSaveJson(ironman) as { scenario?: unknown; seed?: unknown };
-          if (Number.isInteger(left.scenario) && (left.seed === null || Number.isSafeInteger(left.seed))) {
-            loaded = recordCampaignWithdrawal(loaded, { scenario: left.scenario as number, seed: left.seed as number | null });
-            if (writeStored(CAMPAIGN_KEY, JSON.stringify(loaded))) setStorageNotice(msg("session.ironmanWithdrawn"));
-          }
-        } catch { /* An unreadable marker records nothing. */ }
-        removeStored(IRONMAN_OPEN_KEY);
+      const loaded = parseCampaign(stored, scenarios.length);
+      if (readStored(IRONMAN_OPEN_KEY) !== null) {
+        void claimOperation().then(release => {
+          if (!release) return;
+          try {
+            if (!cancelled) recoverIronman();
+          } finally { release(); }
+        });
       }
       campaignRef.current = loaded;
       setCampaign(loaded);
@@ -858,7 +914,7 @@ export function useGameSession() {
       else if (stored !== null && !campaignReadable(stored)) setStorageNotice(msg("session.campaignUnreadable"));
     }, 0);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register(`/sw.js?v=${process.env.NEXT_PUBLIC_APP_VERSION ?? "0"}-${process.env.NEXT_PUBLIC_BUILD_ID ?? "local"}`).catch(() => {});
-    return () => clearTimeout(loadTimer);
+    return () => { cancelled = true; clearTimeout(loadTimer); };
   }, []);
 
 
@@ -1089,7 +1145,6 @@ export function useGameSession() {
     generateSeed,
     exportProgress,
     importProgress,
-    clearStoredSession,
     discardSavedSession,
     dismissReport,
     resetToBriefing,

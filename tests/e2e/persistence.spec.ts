@@ -424,3 +424,80 @@ test.describe("diagnostics", () => {
     expect(text).not.toContain("diagnostics-private-score");
   });
 });
+
+test("another tab cannot resume or discard a live operation", async ({ page, context }) => {
+  await openWithSave(page, responsePhaseGame());
+  const resume = { name: /^Resume “/ };
+  await page.getByRole("button", resume).click();
+  await expect(page.locator(".game-screen")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/play", { waitUntil: "networkidle" });
+  const before = await page.evaluate(key => localStorage.getItem(key), SESSION_KEY);
+  await other.getByRole("button", resume).click();
+  await expect(other.locator(".storage-notice")).toContainText("Another tab");
+  await other.getByRole("button", { name: "Discard", exact: true }).click();
+  await other.getByRole("button", { name: "Discard it" }).click();
+  await expect(other.getByRole("button", resume)).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), SESSION_KEY)).toBe(before);
+  await page.close();
+  await other.getByRole("button", resume).click();
+  await expect(other.locator(".game-screen")).toBeVisible();
+});
+
+test("an active Ironman marker survives another tab until the owner closes", async ({ page, context }) => {
+  const game = responsePhaseGame();
+  game.mode = "ironman";
+  await openWithSave(page, game);
+  await page.getByRole("button", { name: /^Resume “/ }).click();
+  const marker = "breach-command.ironman-open";
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), marker)).not.toBeNull();
+  const other = await context.newPage();
+  await other.goto("/play", { waitUntil: "networkidle" });
+  expect(await other.evaluate(key => localStorage.getItem(key), marker)).not.toBeNull();
+  await page.close();
+  await expect.poll(() => other.evaluate(async () => (await navigator.locks.query()).held?.some(lock => lock.name === "breach-command.operation"))).toBe(false);
+  await other.reload({ waitUntil: "networkidle" });
+  await expect(other.locator(".storage-notice")).toContainText("An Ironman operation left unfinished");
+  expect(await other.evaluate(key => JSON.parse(localStorage.getItem(key)!).operations, CAMPAIGN_KEY)).toBe(1);
+});
+
+for (const key of ["breach-command.ledger", "breach-command.balance"]) {
+  test(`restore reports a failed write to ${key}`, async ({ page }) => {
+    await openWithSave(page, null);
+    await page.evaluate(blocked => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === blocked) throw new DOMException("Full", "QuotaExceededError");
+        original.call(this, name, value);
+      };
+    }, key);
+    await page.getByRole("button", { name: "Game settings" }).click();
+    await page.getByRole("textbox", { name: "Progress backup" }).fill(JSON.stringify({
+      format: "breach-command-backup", version: 1, campaign: defaultCampaign, ledger: [], telemetry: {},
+    }));
+    await page.getByRole("button", { name: "Restore backup" }).click();
+    await page.getByRole("button", { name: "Replace this device’s progress" }).click();
+    await expect(page.locator(".backup-console").first()).toContainText("not allowing saved data");
+  });
+}
+
+test("returning after a restore charges the withdrawal and preserves the imported operation", async ({ page }) => {
+  await openWithSave(page, responsePhaseGame());
+  const resume = { name: /^Resume “/ };
+  await page.getByRole("button", resume).click();
+  await expect(page.locator(".game-screen")).toBeVisible();
+  await page.getByRole("button", { name: "Game settings" }).click();
+  const session = serialiseSession(newGame(4, "training", () => 0), false, false);
+  await page.getByRole("textbox", { name: "Progress backup" }).fill(JSON.stringify({
+    format: "breach-command-backup", version: 1, campaign: defaultCampaign, session,
+  }));
+  await page.getByRole("button", { name: "Restore backup" }).click();
+  await page.getByRole("button", { name: "Replace this device’s progress" }).click();
+  await expect(page.locator(".backup-console").first()).toContainText("Return to assignments");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "New incident" }).click();
+  await page.getByRole("button", { name: "Choose a new incident" }).click();
+  await page.getByRole("button", resume).click();
+  await expect(page.locator(".game-screen")).toContainText(scenarios[4].title);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).leadershipTrust, CAMPAIGN_KEY)).toBe(42);
+});

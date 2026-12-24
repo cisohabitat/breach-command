@@ -8,7 +8,15 @@ See [the atlas guide](public/art/icons/README.md) for its layout and provenance.
 Breach Command is a public, single-player incident-response card game played against a rule-based computer Incident Captain. Its scenarios, wording, characters, systems and presentation are original and fictional.
 
 Play the current release at [breach-command.vercel.app](https://breach-command.vercel.app).
-Release **0.10.9**: see the [release notes](CHANGELOG.md#0109-24-october-2026).
+See the [release notes for 0.10.12](CHANGELOG.md#01012-24-december-2026).
+
+In browsers with Web Locks, one tab at a time can run an operation. Return to
+that tab to continue. Opening the game elsewhere leaves an active Ironman
+operation alone. Closing its tab after playing a turn still counts as a
+withdrawal. Older browsers without Web Locks should use a single game tab.
+
+If a backup cannot be fully saved, the restore panel warns you. Keep the
+backup until you have confirmed the restored progress survives a reload.
 
 The **Practice desk**, at `/practice`, offers four short exercises with three
 decisions each: bounded signals, confidence in causal explanations and containment
