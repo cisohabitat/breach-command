@@ -1,5 +1,16 @@
 # Breach Command contributor instructions
 
+Campaign recovery (0.11.2) is stored as optional CampaignState.handover.
+Use recoveryHandover for both the preview and the result. Failed recovery
+takes priority over a low-service win, then patching without verification.
+Only a completed unseeded Campaign operation replaces or clears it. Apply
+after starting bonuses in newGame and never on Resume. Keep the campaign
+simulations, tolerant local parser and strict backup validator in sync.
+GameSetup carries the modifier. Game retains only the resulting meters.
+The 9,000 isolated operations retained the 0.11.0 win and score figures.
+In 300 campaigns, command, inject and crisis repeats were 0, 0.3 and 0.7%.
+Load Bot Commander controls only for practice, alongside its on-demand policy.
+
 Recovery (0.11.0, session 24, BC14) adds recoveryRules 1 to new games.
 Keep the response preview and settlement on responseRisk. Only settle
 accumulated risk at recovery. Older saves never acquire this rule. Check

@@ -8,7 +8,7 @@ import { CommandWorkspace } from "@/components/game/command-workspace";
 import { InvestigateWorkspace } from "@/components/game/investigate-workspace";
 import { BriefingWorkspace } from "@/components/game/briefing-workspace";
 import { FaultBoundary } from "@/components/game/fault-boundary";
-import { BotControl } from "@/components/game/bot-control";
+import dynamic from "next/dynamic";
 import { gameModes, getAdversaryState, getLossReason, getOperationalLabel, getSectorAlert, getTurnLimit, SECTOR_ALERT_AT, sectorSystems, type LossCause } from "@/lib/advanced-game";
 import { CONTINUITY_AT_RISK, IMPACT_CRITICAL, OBJECTIVE_IMMINENT, type GameSession } from "@/hooks/use-game-session";
 import { gameScreenMessages } from "@/lib/i18n/en/game-screen";
@@ -17,6 +17,7 @@ import { withForm } from "@/lib/i18n/message";
 import { getResumeBrief } from "@/lib/resume-brief";
 
 register(gameScreenMessages);
+const BotControl = dynamic(() => import("@/components/game/bot-control").then(module => module.BotControl), { ssr: false });
 
 
 // The final status names what ended a lost operation. It said "Window closed"
@@ -135,7 +136,7 @@ export function GameScreen({ session }: { session: GameSession }) {
         {sectorAlert && <div className="sector-alert" role="status"><TriangleAlert size={16} aria-hidden="true" /><span><strong>{say(sectorAlert.title)}.</strong> {say(sectorAlert.detail)} <span className="sector-rule">{sectorAlert.rule}</span><details className="sector-rule-fold"><summary>{t("whatMovesIt")}</summary>{sectorAlert.rule}</details></span></div>}
       </section>
 
-      <BotControl session={session} />
+      {session.botRun && <BotControl session={session} />}
       {session.resumed && (() => {
         const brief = getResumeBrief(game);
         if (!brief) return null;

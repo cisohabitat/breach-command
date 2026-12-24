@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.11.2, 24 December 2026
+
+- Preview the next campaign incident’s starting conditions during recovery. Re-entry watch, service backlog and integrity review each affect a different meter.
+- Carry one consequence through the ending, review, assignment and local backup. Shared incidents and other modes leave it pending.
+
 ## 0.11.1, 24 December 2026
 
 - Keep the opening instruction above the captain’s report and give Assume command its own space. Start the academy with the incident lead.

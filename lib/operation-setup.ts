@@ -21,6 +21,7 @@ export function operationSetup(scenario: number, mode: GameMode, specialist: Spe
     inheritedFatigue: command.specialistFatigue[specialist] ?? 0,
     readiness: command.readiness,
     leadershipTrust: command.leadershipTrust,
+    ...(mode === "campaign" && command.handover ? { handover: command.handover } : {}),
     unresolvedThreads: command.unresolvedThreads,
     doctrine: observe > act + 2 ? "observe" : act > observe + 2 ? "act" : "balanced",
     campaignRoute: route,

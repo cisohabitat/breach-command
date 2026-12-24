@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import { loadGame } from "@/lib/game-loader";
 import { difficulties, scenarios, stages, type Difficulty } from "@/lib/scenarios";
 import { SPECIALIST_EXHAUSTED_AT, gameModes, namedSpecialists, specialists, type GameMode, type SpecialistId } from "@/lib/command-systems";
-import { campaignRank, standingEffects } from "@/lib/campaign";
+import { campaignRank, handoverMessage, standingEffects } from "@/lib/campaign";
 import { describeWhen } from "@/lib/last-operation";
 import { withForm } from "@/lib/i18n/message";
 import { useMessages } from "@/hooks/use-messages";
@@ -194,6 +194,7 @@ export function BriefingScreen({ session }: { session: GameSession }) {
             </div>
           </div>
         </details>
+        {mode === "campaign" && assignmentCampaign.handover && <p className="campaign-handover">{say(handoverMessage(assignmentCampaign.handover))}</p>}
         {/* With an operation saved, the button that stays in view resumes it. On a
             laptop the saved card sat under the sticky Begin button, which replaced
             the save without a word. */}
