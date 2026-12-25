@@ -4,6 +4,12 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 1.0.0, 25 December 2026
+
+- The educator pack prepares its public page and assets for offline sessions after a direct visit. Open it online and check the availability message before leaving the network. Anonymous worksheet rows and individual votes stay out of the cache.
+- This release includes campaign investments, operator rehearsal, parallel investigations, the shared-device tabletop and organisation reports. Challenge codes remain BC16 and saved operations remain session 26.
+- Added a reproducible parallel-mode balance run and a release guide covering compatibility, manual checks and limitations.
+
 ## 0.21.0, 25 December 2026
 
 - Organisation reports group facilitator observations by exercise code. Compare counts for independent starts, evidence, trade-offs and outcomes. Restore up to 500 anonymous observations from a current worksheet CSV after previewing the replacement.

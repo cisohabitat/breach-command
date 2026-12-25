@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+1.0.0 supports offline educator sessions after a direct visit. Only canonical public shells and clean static assets can be warmed. Never cache group observations. Check tests/security.test.ts and tests/e2e/offline.spec.ts, and run pnpm balance 300 0 parallel alongside pnpm balance when changing parallel rules.
+
 Organisation reports (0.21.0) accept the exact bounded worksheet CSV grammar only. Validate canonical challenge setup, row numbering, outcomes and rubric. Preview and explicitly replace rows without any persistent storage. See tests/organisation.test.ts.
 
 Shared-device tabletop (0.20.0) is an optional local educator activity alongside the single-player campaign. No accounts, network sessions or stored votes. Keep role prompts hidden between seats and discard individual votes after each round. See tests/tabletop.test.ts.

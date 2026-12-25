@@ -38,21 +38,25 @@ self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
-// Practice is optional. Warm its canonical public document and hashed assets
-// only after someone visits it, including a direct lesson/locale query visit.
+// Optional pages warm only their canonical documents and public hashed assets.
+// The caller cannot supply a URL.
 self.addEventListener("message", event => {
-  if (event.data !== "cache-practice" || !event.source || new URL(event.source.url).origin !== self.location.origin) return;
+  const path = event.data === "cache-practice" ? "/practice" : event.data === "cache-educators" ? "/educators" : null;
+  if (!path || !event.source || new URL(event.source.url).origin !== self.location.origin) return;
+  const reply = ok => event.ports?.[0]?.postMessage(ok);
   event.waitUntil(caches.open(CACHE).then(async cache => {
-    const response = await fetch("/practice", { cache: "reload" });
-    if (!publicResponse(response)) return;
+    const response = await fetch(path, { cache: "reload" });
+    if (!publicResponse(response)) return reply(false);
     const html = await response.clone().text();
-    await cache.put("/practice", response);
     const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) || [])].filter(url => /^\/_next\/static\/[a-zA-Z0-9/_.-]+$/.test(url));
     await Promise.all(assets.map(async url => {
       const asset = await fetch(url);
-      if (publicResponse(asset)) await cache.put(url, asset);
+      if (!publicResponse(asset)) throw new Error("Unavailable public asset");
+      await cache.put(url, asset);
     }));
-  }).catch(() => {}));
+    await cache.put(path, response);
+    reply(true);
+  }).catch(() => reply(false)));
 });
 
 // Only published game documents and assets belong in this cache. In particular,
