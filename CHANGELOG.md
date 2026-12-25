@@ -4,6 +4,10 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.20.0, 25 December 2026
+
+- The educator pack adds a three-round shared-device tabletop for two to four players. Rotate the chair, vote by role, compare the tally and record service, risk and verification outcomes.
+
 ## 0.19.0, 25 December 2026
 
 - Briefing now includes an optional operator analysis. Compare the two plans behind each diversion, review its actual roll modifier and test a plan against an active diversion.

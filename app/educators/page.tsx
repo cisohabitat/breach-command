@@ -3,6 +3,7 @@ import Link from "next/link";
 import { difficulties } from "@/lib/advanced-game";
 import { glossaryTerms, plainLanguage } from "@/lib/glossary";
 import { debriefQuestionSets, difficultyTeaches } from "@/lib/educators";
+import { Tabletop } from "./tabletop";
 import { Workshop } from "./workshop";
 import "./educators.css";
 
@@ -18,7 +19,7 @@ export default function EducatorPack() {
     <main className="educator-pack" id="main-content">
       <p className="educator-form">Form BC-400 / Educator pack</p>
       <h1>Running Breach Command with a group</h1>
-      <p>Breach Command is a single-player incident-response exercise. A group plays it best in pairs or threes at one screen, with the trainer watching rather than steering, and the review on the big screen afterwards. Everything in it is fictional: it connects to nothing and needs no account.</p>
+      <p>The campaign is a single-player incident-response exercise. For a separate group game, try the <a href="#tabletop">shared-device tabletop</a>. A group plays it best in pairs or threes at one screen, with the trainer watching rather than steering, and the review on the big screen afterwards. Everything in it is fictional: it connects to nothing and needs no account.</p>
 
       <h2>A session, about ninety minutes</h2>
       <ol>
@@ -30,6 +31,7 @@ export default function EducatorPack() {
       </ol>
 
       <Workshop />
+      <Tabletop />
 
       <h2>What each difficulty teaches</h2>
       <dl>
