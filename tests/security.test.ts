@@ -147,5 +147,10 @@ test("practice warm-up accepts only its fixed public shell and clean hashed asse
   handlers.message({ data: "cache-practice", source: { url: "https://game.test/practice?lesson=signal" }, waitUntil });
   await lifetime;
   assert.deepEqual(fetched, ["/practice", "/_next/static/practice.js"]);
-  assert.deepEqual(kept, ["/practice", "/_next/static/practice.js"]);
+  assert.deepEqual(kept, ["/_next/static/practice.js", "/practice"]);
+  const replies: boolean[] = [];
+  handlers.message({ data: "cache-educators", source: { url: "https://game.test/educators?group=1" }, ports: [{ postMessage: (ok: boolean) => replies.push(ok) }], waitUntil });
+  await lifetime;
+  assert.deepEqual(replies, [true]);
+  assert.deepEqual(kept.slice(2), ["/_next/static/practice.js", "/educators"]);
 });

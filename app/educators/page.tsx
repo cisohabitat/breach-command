@@ -4,6 +4,7 @@ import { difficulties } from "@/lib/advanced-game";
 import { glossaryTerms, plainLanguage } from "@/lib/glossary";
 import { debriefQuestionSets, difficultyTeaches } from "@/lib/educators";
 import { Tabletop } from "./tabletop";
+import { OfflinePack } from "./offline-pack";
 import { Workshop } from "./workshop";
 import "./educators.css";
 
@@ -21,6 +22,7 @@ export default function EducatorPack() {
       <h1>Running Breach Command with a group</h1>
       <p>The campaign is a single-player incident-response exercise. For a separate group game, try the <a href="#tabletop">shared-device tabletop</a>. A group plays it best in pairs or threes at one screen, with the trainer watching rather than steering, and the review on the big screen afterwards. Everything in it is fictional: it connects to nothing and needs no account.</p>
 
+      <OfflinePack />
       <h2>A session, about ninety minutes</h2>
       <ol>
         <li><strong>Before.</strong> Play the case yourself once at the difficulty the group will use, and print the facilitator sheet from your own review. Choose Training for a group new to incident response, Operational for one that has played before.</li>

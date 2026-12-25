@@ -3,6 +3,7 @@
 // so a run before a rule change and a run after it play the same incidents.
 //
 //   pnpm balance              3,000 operations per difficulty, a new command
+//   pnpm balance 300 0 parallel    the same seeds in Parallel incidents
 //   pnpm balance 60 2         600 per difficulty at campaign tier 2
 //
 // Below about 3,000 per difficulty, differences of two or three points are noise.
@@ -12,6 +13,8 @@ import { say } from "../lib/i18n/message.ts";
 import { seededChallengeRandom } from "../lib/phase8.ts";
 
 const perScenario = Number(process.argv[2] ?? 300);
+const mode = process.argv[4] ?? "campaign";
+if (mode !== "campaign" && mode !== "parallel") throw new Error("Use campaign or parallel");
 const campaignTier = Number(process.argv[3] ?? 0);
 
 function apply(game: Game, action: BotAction): Game {
@@ -41,7 +44,7 @@ for (const difficulty of ["training", "operational", "crisis"] as Difficulty[]) 
     const scenarioTally = { won: 0, lost: 0, exercise: 0 };
     for (let index = 0; index < perScenario; index++) {
       const seed = 900000 + scenario * 1000 + index;
-      let game = newGame(scenario, difficulty, seededChallengeRandom(seed), { seed, campaignTier });
+      let game = newGame(scenario, difficulty, seededChallengeRandom(seed), { seed, campaignTier, mode });
       for (let step = 0; step < 200 && (game.status === "playing" || game.status === "response"); step++) {
         const action = chooseBotAction(game);
         if (action.type === "complete") break;
@@ -84,7 +87,7 @@ for (const difficulty of ["training", "operational", "crisis"] as Difficulty[]) 
     losses: Object.entries(tally.reasons).sort((a, b) => b[1] - a[1]).map(([reason, count]) => `${reason} ${count}`).join("; "),
   });
 }
-console.log(`Campaign tier ${campaignTier}, ${perScenario} operations per scenario and difficulty`);
+console.log(`${mode} tier ${campaignTier}, ${perScenario} operations per scenario and difficulty`);
 console.table(rows);
 console.table(scenarioRows);
 // A profile's own rate mixes in the scenarios that draw it, so read it against

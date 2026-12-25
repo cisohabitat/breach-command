@@ -62,3 +62,15 @@ test("the tall-phone poster remains available offline after it is viewed", async
   await expect.poll(() => poster.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(page.locator(".title-start")).toBeVisible();
 });
+
+test("direct educator visit prepares the tabletop and worksheet offline", async ({ page, context, browserName }) => {
+  test.skip(browserName === "webkit", "Playwright WebKit cannot reload offline through a service worker");
+  await page.goto("/educators?locale=en", { waitUntil: "networkidle" });
+  await expect(page.getByText(/Educator pack ready offline/)).toBeVisible();
+  await context.setOffline(true);
+  await page.goto("/educators#tabletop", { waitUntil: "load" });
+  await expect(page.getByText(/Educator pack ready offline/)).toBeVisible();
+  await page.getByText("Start tabletop").click();
+  await expect(page.getByText(/Pass to player 1/)).toBeVisible();
+  await expect(page.getByLabel("Restore worksheet CSV")).toBeVisible();
+});

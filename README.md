@@ -8,7 +8,7 @@ See [the atlas guide](public/art/icons/README.md) for its layout and provenance.
 Breach Command is a public, single-player incident-response card game played against a rule-based computer Incident Captain. Its scenarios, wording, characters, systems and presentation are original and fictional.
 
 Play the current release at [breach-command.vercel.app](https://breach-command.vercel.app).
-See the [release notes for 0.21.0](CHANGELOG.md#0210-25-december-2026).
+See the [release notes for 1.0.0](CHANGELOG.md#100-25-december-2026).
 
 **Safe recovery.** Each response starts at zero residual risk. A low-risk
 choice removes one point down to zero, a moderate choice adds one and a high
@@ -76,7 +76,7 @@ automated coverage; independent practitioner sign-off remains separate.
 Dice browser checks wait for the procedure sheet's native entry animation
 before freezing the test clock, then inspect the real throw and its cleanup.
 
-In 9,000 seeded standard incidents on 0.16.0, the Bot Commander won 93.7% at
+In 9,000 seeded standard incidents on 1.0.0, the Bot Commander won 93.7% at
 Training, 85.8% at Operational and 65.7% at Crisis. Human completion rates
 remain unmeasured for this release. See the [workshop guide](docs/educators/README.md)
 and [independent newcomer protocol](docs/playtests/PROTOCOL.md).
@@ -234,6 +234,7 @@ Procedure checks use a d20, but evidence-led reasoning now carries more weight t
 - **Operator analysis:** Open Briefing in Operational or Crisis play. Review the operator’s past diversions and rehearse scope and intensity changes before committing a procedure. The simulator never changes your collection plan.
 - **Shared-device tabletop:** [Play in the educator pack](https://breach-command.vercel.app/educators#tabletop) with two to four people. Pass the screen for each vote. Three rounds produce a printable decision record. Reset or reload clears the table.
 - **Organisation reports:** On the facilitator worksheet, compare groups that played the same code, print a report or restore a previously exported CSV. Reports stay in the tab. Only current, unmodified worksheet exports of up to 500 groups are supported.
+- **Offline workshops:** Visit the educator pack while online. Wait for the offline-ready message before disconnecting. Save worksheet rows as CSV before closing or reloading. See the [1.0 guide](docs/V1.md).
 - **Distinct adaptive adversaries:** recurring threat groups have signature mechanics, learn from procedure use, hypotheses and command posture, and can move to less-exposed routes. Outside Training, after every third check the opponent looks for a repeated scope or intensity in your last two checks. When both repeat, the group’s habits determine which one it anticipates. Watch for an unverified lead in the action sheet. Repeating the flagged setting costs one point on the next roll. Changing it adds one. The diversion expires after that check and never counts as evidence. Operations saved before 0.12.0 keep their original rules.
 - **Progressive attribution:** threat-group identity is withheld until the evidence supports behavioural, suspected, probable and attributed confidence levels.
 - **Focused command workspace:** Command, Investigate and Briefing views keep the immediate decision, analytical work and supporting context separate without removing information. The three readouts that decide an operation — business impact, service integrity and adversary progress — sit together above the workspaces, and the investigation window reads as context under the incident title. First-time guidance names the next move and links directly to the relevant workspace. Guidance is tiered: guided reflection offers strategic prompts and Expert disables guidance entirely. Training prompts the next step in the reasoning — record a reading, test it with one of its own evidence sources, revise it when those sources come back empty, compare two findings once you hold them — and surfaces the observation behind the next unconfirmed stage so the opening hypothesis is a judgement rather than a guess. It never names the source to click, so it cannot contradict what the cards say.

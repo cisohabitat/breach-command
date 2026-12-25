@@ -37,3 +37,16 @@ both the page and the sheet follow.
 For independent newcomer testing use the [playtest protocol](../playtests/PROTOCOL.md)
 and [observation template](../playtests/TEMPLATE.md). A coached workshop
 and automated simulations cannot establish newcomer completion rates.
+
+## Shared tablet and local reporting
+
+Open the educator pack online before a session. Wait for the offline-ready
+message and check a disconnected reload before recording observations. For the
+three-round tabletop, seat two to four participants around one device. Hand
+the device over before revealing the next role. Discuss the tally and let
+the rotating chair resolve ties.
+
+For a campaign workshop, generate a common code and record one row for each
+group. Use the organisation report to compare groups within each code. Print
+or save the worksheet CSV before reloading. Import accepts unchanged current
+exports and asks before replacing the rows. See the [release guide](../V1.md).

@@ -1,5 +1,13 @@
 # Breach Command: roadmap to AAA
 
+## Local 1.0 release series
+
+The [release guide](V1.md) covers campaign reserves, operator rehearsal,
+shared-device tabletop play, local organisation reports and offline workshops.
+The facilitator operates one device. Network sessions remain outside the
+product boundary. Automated results do not close the human playtest,
+practitioner review or physical device checks below.
+
 ## Learning and replay tranche (0.10.0)
 
 1. Debrief → targeted practice → feedback: three authored exercises cover bounded
