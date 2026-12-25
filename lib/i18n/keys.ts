@@ -4,6 +4,7 @@ import type { turnCalculationMessages } from "./en/turn-calculation.ts";
 import type { practiceDeskMessages } from "./en/practice-desk.ts";
 import type { campaignTeamMessages } from "./en/campaign-team.ts";
 import type { challengeBoardMessages } from "./en/challenge-board.ts";
+import type { parallelIncidentMessages } from "./en/parallel-incident.ts";
 import type { learningMessages } from "./en/learning.ts";
 import type { decisionCarryMessages } from "./en/decision-carry.ts";
 import type { decisionCarryDetailsMessages } from "./en/decision-carry-details.ts";
@@ -48,6 +49,7 @@ export type MessageKey = keyof typeof en
   | keyof typeof practiceDeskMessages
   | keyof typeof campaignTeamMessages
   | keyof typeof challengeBoardMessages
+  | keyof typeof parallelIncidentMessages
   | keyof typeof learningMessages
   | keyof typeof decisionCarryMessages
   | keyof typeof decisionCarryDetailsMessages
@@ -89,4 +91,4 @@ export type MessageKey = keyof typeof en
   | keyof typeof tutorialCoachMessages
   | keyof typeof titleScreenMessages
   | keyof typeof turnCalculationMessages;
-export const catalogueFiles = ["action-sheet", "bot-control", "briefing-screen", "briefing-workspace", "campaign-team", "captain-report-dialog", "captain-voice", "command-event", "command-workspace", "debrief-dialog", "decision-carry", "decision-carry-details", "discard-dialog", "effect-list", "engine", "end-state", "evidence-assessment", "evidence-links", "evidence-workspace", "facilitator-sheet", "fault-boundary", "field-guide-dialog", "game-screen", "hypothesis-board", "infrastructure-console", "investigate-workspace", "challenge-board", "known-facts", "learning", "living-incident", "mission-briefing-dialog", "new-incident-dialog", "page", "practice-desk", "procedure-grid", "response-panel", "roll-dialog", "sector-board", "sector-set-piece", "session", "settings-dialog", "tutorial-coach", "title-screen", "turn-calculation"];
+export const catalogueFiles = ["action-sheet", "bot-control", "briefing-screen", "briefing-workspace", "campaign-team", "captain-report-dialog", "captain-voice", "command-event", "command-workspace", "debrief-dialog", "decision-carry", "decision-carry-details", "discard-dialog", "effect-list", "engine", "end-state", "evidence-assessment", "evidence-links", "evidence-workspace", "facilitator-sheet", "fault-boundary", "field-guide-dialog", "game-screen", "hypothesis-board", "infrastructure-console", "investigate-workspace", "challenge-board", "parallel-incident", "known-facts", "learning", "living-incident", "mission-briefing-dialog", "new-incident-dialog", "page", "practice-desk", "procedure-grid", "response-panel", "roll-dialog", "sector-board", "sector-set-piece", "session", "settings-dialog", "tutorial-coach", "title-screen", "turn-calculation"];

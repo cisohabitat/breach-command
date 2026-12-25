@@ -45,3 +45,5 @@ Version 25 adds adaptiveRules to new operations. Earlier saves retain their
 original plans and modifiers. The canonical opening ends one check before
 the first possible diversion. See tests/adaptation.test.ts for the active
 diversion round trip and the version 24 migration.
+
+Version 26 supports parallel incident orders. The canonical campaign has no secondary alert. See tests/parallel.test.ts for active orders.

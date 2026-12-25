@@ -1,3 +1,4 @@
+import { ParallelPanel } from "./parallel-panel";
 import { evidenceArtFor, StoryArt } from "./story-art";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Siren } from "lucide-react";
@@ -96,6 +97,7 @@ export function CaptainReportDialog({ session }: { session: GameSession }) {
           </dl>}
         </DialogHeader>
         {report && game && <>
+          {game.mode === "parallel" && report.number <= 3 && <ParallelPanel game={game} through={report.number} />}
           {report.revealed && <ConfirmedFinding report={report} scenario={game.scenario} />}
           {!decision && <p className="report-next"><strong>{t("next")}</strong> {game.status === "response" ? t("nextResponse") : ended ? t("nextDebrief") : game.pendingCommand || game.pendingSetPiece ? t("nextCommand") : t("nextInvestigation")}</p>}
           {decision && <details className="report-response-index">

@@ -7,7 +7,7 @@ import type { Game } from "./engine/types.ts";
 export type ChallengeSetup = { scenario: number; difficulty: Difficulty; mode: GameMode; specialist: SpecialistId; seed: number };
 const difficultyIds: Difficulty[] = ["training", "operational", "crisis"];
 // Appended, never inserted: a code carries the index.
-const modeIds: GameMode[] = ["campaign", "daily", "ironman", "escalation", "expert", "weekly"];
+const modeIds: GameMode[] = ["campaign", "daily", "ironman", "escalation", "expert", "weekly", "parallel"];
 const specialistIds: SpecialistId[] = ["hunter", "forensics", "identity", "ot", "continuity", "communications"];
 
 // A code promises the same operation, so it carries the version of the content
@@ -15,7 +15,7 @@ const specialistIds: SpecialistId[] = ["hunter", "forensics", "identity", "ot", 
 // techniques themselves, operation rules or the seeded draws change: an older code would
 // otherwise decode cleanly and quietly play a different incident. Version 1
 // codes were written as "BC-…" before the version was part of the code.
-export const CHALLENGE_VERSION = 15;
+export const CHALLENGE_VERSION = 16;
 const checksumOf = (text: string) => [...text].reduce((sum, char) => (sum + char.charCodeAt(0)) % 97, 0);
 
 export function encodeChallenge(setup: ChallengeSetup) {

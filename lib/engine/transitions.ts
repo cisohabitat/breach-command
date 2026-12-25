@@ -1,3 +1,4 @@
+import { parallelCost, parallelCount, validOrder } from "../parallel.ts";
 // Every change to an operation. Each takes a Game and returns a new one.
 import { attacks, procedures, scenarios, difficulties, hypotheses, scenarioDynamics, attackVector, randomInt, type Difficulty, type HypothesisId } from "../game.ts";
 import { runsOperationalTechnology } from "../scenarios.ts";
@@ -157,6 +158,7 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
     mapActionsRemaining: Math.max(1, 3 - (mode === "expert" ? 1 : 0) - (difficulty === "crisis" ? 1 : 0) + (campaignTier >= 2 ? 1 : 0) - (mode === "campaign" && campaignTrust < 35 ? 1 : 0)),
     graceRemaining: campaignTier >= 2 ? 1 : 0,
     mapHistory: [],
+    ...(mode === "parallel" ? { parallelId: random(parallelCount) } : {}),
     seed: typeof setup.seed === "number" && Number.isFinite(setup.seed) ? setup.seed : null,
   };
 }
@@ -223,6 +225,7 @@ export function playTurn(game: Game, procedure: string, forcedRoll?: number, pla
   if (!proceduresFor(game).some(item => item.id === procedure)) throw new Error("Unknown procedure.");
   if (availableIn(game, procedure) > 0) throw new Error("This procedure is cooling down.");
 
+  if (!validOrder(game, plan.parallel)) throw new Error("Invalid parallel order.");
   const raw = forcedRoll ?? (game.seed === null ? randomInt(20) + 1 : seededRoll(game.seed, game.turns.length));
   if (!Number.isInteger(raw) || raw < 1 || raw > 20) throw new Error("Invalid d20 roll.");
   const g: Game = {
@@ -482,6 +485,11 @@ export function playTurn(game: Game, procedure: string, forcedRoll?: number, pla
   g.sectorHistory.push(g.sectorHealth);
   g.objectiveProgress = clamp(g.objectiveProgress + objectiveChange);
   if (g.specialist === "communications") impactChange -= 2;
+  if (plan.parallel) {
+    const cost = parallelCost(game, plan.parallel);
+    impactChange += cost.impact;
+    continuityChange += cost.continuity;
+  }
   g.impact = clamp(g.impact + impactChange);
   g.continuity = clamp(g.continuity + continuityChange);
   const movement = g.scoringVersion === 2 ? turnMovement(game, g, {
