@@ -595,6 +595,8 @@
  "gameModes.escalation.description": "Begin under pressure against an actor already moving.",
  "gameModes.expert.title": "Expert",
  "gameModes.expert.description": "No coaching or suggested evidence, and every roll is one harder (−1).",
+ "gameModes.parallel.title": "Parallel incidents",
+ "gameModes.parallel.description": "Work a second alert alongside this case. Trace a badge and a permit, then judge the alert on your third check.",
  "specialists.hunter.title": "Threat hunter",
  "specialists.hunter.role": "Cross-source behaviour",
  "specialists.hunter.ability": "+1 when using hunting, network or intelligence evidence.",

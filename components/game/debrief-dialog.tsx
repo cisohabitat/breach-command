@@ -1,3 +1,4 @@
+import { ParallelPanel } from "./parallel-panel";
 import { Fragment, useEffect, useRef, type CSSProperties } from "react";
 import { operationChallenge } from "@/lib/challenge";
 import { StoryArt } from "./story-art";
@@ -165,6 +166,7 @@ export function DebriefDialog({ session }: { session: GameSession }) {
             </dl>
           )}
         </DialogHeader>
+        {game?.mode === "parallel" && <ParallelPanel game={game} />}
         {game && outcome && <>
           {debrief && session.voiceEnabled && !session.botRun && !session.settings && !session.rules && !session.newConfirm && <CaptainDebrief game={game} grade={outcome.grade} recoveryRisk={responseOptionsFor(game).recovery.find(option => option.id === game.responseChoices[2])?.residual} history={session.voiceHistory} />}
           <section className="first-read" aria-label={t("beforeTheDetail")}>

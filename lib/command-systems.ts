@@ -4,11 +4,11 @@ import { registerContent } from "./i18n/content/registry.ts";
 // specialists so the assignment screen reads it without the engine.
 export const SPECIALIST_EXHAUSTED_AT = 5;
 
-export type GameMode = "campaign" | "daily" | "weekly" | "ironman" | "escalation" | "expert";
+export type GameMode = "campaign" | "daily" | "weekly" | "ironman" | "escalation" | "expert" | "parallel";
 export type SpecialistId = "hunter" | "forensics" | "identity" | "ot" | "continuity" | "communications";
 export type ProcedureScope = "focused" | "enterprise";
 export type ProcedureIntensity = "rapid" | "balanced" | "exhaustive";
-export type ProcedurePlan = { scope: ProcedureScope; intensity: ProcedureIntensity };
+export type ProcedurePlan = { scope: ProcedureScope; intensity: ProcedureIntensity; parallel?: import("./parallel.ts").ParallelOrder };
 export type AdversaryObjectiveId = "exfiltration" | "disruption" | "fraud" | "espionage" | "preposition";
 
 export const gameModes: Record<GameMode, { title: string; description: string; reward: number }> = {
@@ -18,6 +18,7 @@ export const gameModes: Record<GameMode, { title: string; description: string; r
   ironman: { title: "Ironman", description: "No mid-incident save and one fewer turn. Decisions are final.", reward: 1.35 },
   escalation: { title: "Escalation", description: "Begin under pressure against an actor already moving.", reward: 1.4 },
   expert: { title: "Expert", description: "No coaching or suggested evidence, and every roll is one harder (−1).", reward: 1.5 },
+  parallel: { title: "Parallel incidents", description: "Work a second alert alongside this case. Trace a badge and a permit, then judge the alert on your third check.", reward: 1 },
 };
 
 export const specialists = {

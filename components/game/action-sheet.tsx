@@ -1,3 +1,4 @@
+import { ParallelPanel } from "./parallel-panel";
 import { useRef, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { describePart, getDiscriminatingRead, getModifierBreakdown, procedureIntensities, procedureScopes, readyForTheory, readyToCorrelate, sectorSystems, type ProcedureIntensity, type ProcedureScope, meterEffect, type Effect } from "@/lib/advanced-game";
@@ -19,6 +20,9 @@ export function ActionSheet({ session }: { session: GameSession }) {
     proc, rolling, setSelected, game, run,
     actionScope, setActionScope, actionIntensity, setActionIntensity, procedureAligned, config,
   } = session;
+  const [choice, setChoice] = useState<{ game: NonNullable<typeof game>; order: import("@/lib/parallel").ParallelOrder }>();
+  const parallel = game?.mode === "parallel" && game.turns.length < 3;
+  const order = parallel && choice?.game === game ? choice?.order : undefined;
   const content = useRef<HTMLDivElement>(null);
 
   // Expert operations disable guidance entirely, so the read is withheld there.
@@ -88,11 +92,12 @@ export function ActionSheet({ session }: { session: GameSession }) {
             <p className="muted small">{t("successRevealsStage")}</p>
             <p className="relationship-helper">{t("evidenceConfidence")}</p>
           </details>
+          {parallel && game && <ParallelPanel game={game} order={order} choose={order => setChoice({ game, order })} />}
           <div className="procedure-commit">
             <strong>{proc.title}</strong>
             <small>{t("commitPlan", { scope: procedureScopes[actionScope].title, intensity: procedureIntensities[actionIntensity].title })}</small>
             <p id="procedure-turn-cost">{t("turnCost")}</p>
-            <button className="primary-button full" aria-describedby="procedure-turn-cost" onClick={() => run(proc.id)}>{t("runProcedure")}</button>
+            <button className="primary-button full" aria-describedby="procedure-turn-cost" disabled={parallel && !order} onClick={() => run(proc.id, order ? { scope: actionScope, intensity: actionIntensity, parallel: order } : undefined)}>{t("runProcedure")}</button>
           </div>
         </>}
       </SheetContent>

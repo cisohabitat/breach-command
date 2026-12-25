@@ -1,3 +1,4 @@
+import { parallelCount, validOrder } from "./parallel.ts";
 import { attacks, scenarios, difficulties, hypotheses, procedureScopes, procedureIntensities, responseOptionsFor, infrastructureTopologies, adversaryProfiles, adversaryObjectives, commandEvents, gameModes, specialists, type Game, type GameStatus } from "./advanced-game.ts";
 import type { CarriedSource, NodePosture } from "./advanced-game";
 import { injects } from "./engine/content.ts";
@@ -18,7 +19,8 @@ export { isCampaignBackup } from "./campaign-backup.ts";
 // 22: completion/testing-aware scoring, recorded meter calculations and
 // decision-time context. Older operations retain their original score rules.
 // 23: rules version 2 (lib/engine/types.ts). Older operations keep their rules.
-export const SESSION_VERSION = 25;
+// 26: parallel alert seed index and orders in the first three plans.
+export const SESSION_VERSION = 26;
 
 // A stored sentence: a message from version 19, or an older save's English,
 // kept as the player read it.
@@ -131,6 +133,9 @@ export function parseSession(raw: string): SavedSession | null {
     // Missing fields are defaulted below, but a value that names something the
     // game does not have would crash the first screen that looks it up.
     if (game.objective !== undefined && !isKnown(adversaryObjectives, game.objective)) return null;
+    if (game.mode === "parallel") {
+      if ((parsed.version ?? 0) < 26 || !Number.isInteger(game.parallelId) || game.parallelId! < 0 || game.parallelId! >= parallelCount) return null;
+    } else if (game.parallelId !== undefined) return null;
     if (game.mode !== undefined && !isKnown(gameModes, game.mode)) return null;
     if (game.specialist !== undefined && !isKnown(specialists, game.specialist)) return null;
     if (game.hypothesis != null && !hypotheses.some(item => item.id === game.hypothesis)) return null;
@@ -196,7 +201,7 @@ export function parseSession(raw: string): SavedSession | null {
     if (Array.isArray(game.caseTheoryHistory) && !game.caseTheoryHistory.every(record => Number.isFinite(record.turn)
       && isKnown(adversaryObjectives, record.objective))) return null;
     if (Array.isArray(game.sectorHistory) && !game.sectorHistory.every(Number.isFinite)) return null;
-    if (!game.turns.every(turn => turn && typeof turn === "object" && !Array.isArray(turn)
+    if (!game.turns.every((turn, index) => turn && validOrder(game, turn.plan?.parallel, index) && typeof turn === "object" && !Array.isArray(turn)
       && [turn.number, turn.raw, turn.modifier, turn.total].every(Number.isFinite) && idText(turn.procedure)
       && (turn.revealed == null || knownAttack(turn.revealed))
       && (turn.hypothesisTarget == null || knownAttack(turn.hypothesisTarget))

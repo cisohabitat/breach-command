@@ -6,6 +6,7 @@ import { DICE_ROLL_MS, DICE_REVEAL_MS } from "@/lib/dice-timing";
 import type {
   Difficulty,
   GameMode,
+  ProcedurePlan,
   ProcedureIntensity,
   ProcedureScope,
   SpecialistId,
@@ -402,7 +403,7 @@ export function useGameSession() {
     scrollToTop();
   }
 
-  function run(id: string, plan = { scope: actionScope, intensity: actionIntensity }) {
+  function run(id: string, plan: ProcedurePlan = { scope: actionScope, intensity: actionIntensity }) {
     const current = stateRef.current;
     if (!current || busyRef.current || current.status !== "playing" || current.pendingDecision || current.pendingCommand || current.pendingSetPiece || engine().availableIn(current, id) > 0) return;
     busyRef.current = true;

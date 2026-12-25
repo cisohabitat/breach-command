@@ -154,6 +154,7 @@ export type Game = {
   // Sector crises met lately, so a replayed case meets its other one.
   recentCrises: SetPieceId[];
   mode: GameMode;
+  parallelId?: number;
   turnLimit: number;
   specialist: SpecialistId;
   specialistFatigue: number;

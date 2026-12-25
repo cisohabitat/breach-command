@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.17.0, 25 December 2026
+
+- Parallel incidents pairs the main case with a three-check records alert. Compare badge custody with a work permit, then distinguish routine activity, staff misuse and a stolen badge. A second enquiry costs pressure and may be unnecessary.
+- BC16 codes reproduce the additional draw. Session 26 preserves orders and accepts older saves without adding an alert.
+
 ## 0.16.0, 25 December 2026
 
 - Create a common case code and record anonymous group observations in the educator pack. Print the worksheet or save a CSV.

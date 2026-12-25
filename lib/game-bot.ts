@@ -1,3 +1,4 @@
+import { parallelBotPlan } from "./parallel.ts";
 import { evidenceRecordLink, newCorroboration } from "./evidence-assessment.ts";
 import { adversaryObjectives, SECTOR_ALERT_AT, attacks, availableIn, commandEvents, getHypothesisStanding, getMapActionEffect, getSectorAlert, sectorSystems, getObjectiveRead, getReadingOdds, hypotheses, hypothesisSources, infrastructureTopologies, proceduresFor, responseOptionsFor, setPieceById, sourceSeesReading, specialists, type AdversaryObjectiveId, type DecisionChoice, type Game, type HypothesisId, type MapAction, type ProcedurePlan, type SetPieceChoice } from "./advanced-game.ts";
 import { lit, scopedMsg, withForm, type Message } from "./i18n/message.ts";
@@ -210,5 +211,5 @@ export function chooseBotAction(game: Game): BotAction {
     const node = topology.nodes.find(item => item.procedures.includes(procedure.id) && game.nodePosture[item.id] !== "isolated");
     if (node) return { type: "focus", nodeId: node.id, reason: botMsg("focus", { node: lit(node.label, "lower"), procedure: lit(procedure.title, "lower") }) };
   }
-  return { type: "procedure", procedure: procedure.id, plan: choosePlan(game), reason: botMsg("procedure", { procedure: lit(procedure.title, "lower") }) };
+  return { type: "procedure", procedure: procedure.id, plan: { ...choosePlan(game), ...parallelBotPlan(game) }, reason: botMsg("procedure", { procedure: lit(procedure.title, "lower") }) };
 }
