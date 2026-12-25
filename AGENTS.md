@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Organisation reports (0.21.0) accept the exact bounded worksheet CSV grammar only. Validate canonical challenge setup, row numbering, outcomes and rubric. Preview and explicitly replace rows without any persistent storage. See tests/organisation.test.ts.
+
 Shared-device tabletop (0.20.0) is an optional local educator activity alongside the single-player campaign. No accounts, network sessions or stored votes. Keep role prompts hidden between seats and discard individual votes after each round. See tests/tabletop.test.ts.
 
 Operator analysis (0.19.0) reuses anticipatedPlan for past and current checks. Use only recorded plans, public operator profile and rules. Keep simulations out of Expert, legacy and Training sessions. See tests/adaptation.test.ts.

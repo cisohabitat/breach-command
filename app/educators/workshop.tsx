@@ -4,22 +4,12 @@ import { useState } from "react";
 import { difficulties, scenarios, type Difficulty } from "@/lib/scenarios";
 import { encodeChallenge } from "@/lib/challenge";
 
-const levels = ["training", "operational", "crisis"] as const;
-const outcomes = ["Won", "Lost", "Exercise", "Stopped"] as const;
-type Row = { code: string; level: Difficulty; minutes: number; outcome: typeof outcomes[number]; independent: boolean; evidence: boolean; tradeoff: boolean };
-
-function nextLevel(row: Row) {
-  const index = levels.indexOf(row.level);
-  if (!row.independent || !row.evidence) return levels[Math.max(0, index - 1)];
-  if (row.tradeoff && row.outcome === "Won") return levels[Math.min(2, index + 1)];
-  return row.level;
-}
+import { levels, nextLevel, outcomes, worksheet, type Row } from "./organisation";
+import { OrganisationReport } from "./organisation-report";
 
 function exportResults(rows: Row[]) {
-  const header = "Group,Code,Difficulty,Minutes,Outcome,Independent start,Evidence explained,Tradeoff explained,Suggested difficulty";
-  const lines = rows.map((r, i) => [i + 1, r.code, r.level, r.minutes, r.outcome, r.independent, r.evidence, r.tradeoff, nextLevel(r)].join(","));
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([[header, ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  link.href = URL.createObjectURL(new Blob([worksheet(rows)], { type: "text/csv;charset=utf-8" }));
   link.download = "breach-command-workshop.csv";
   document.body.append(link);
   link.click();
@@ -46,7 +36,7 @@ export function Workshop() {
     <p>Ask the group to start unaided. At the second confirmed stage ask which evidence changed their reading. Before recovery ask what service cost they would accept and why. Mark only what you observed.</p>
     <form onSubmit={event => {
       event.preventDefault();
-      if (!code) return;
+      if (!code || rows.length >= 500) return;
       const form = event.currentTarget;
       const data = new FormData(form);
       const outcome = outcomes.find(item => item === data.get("outcome"));
@@ -62,7 +52,7 @@ export function Workshop() {
         <label><input type="checkbox" name="independent" /> Started without help</label>
         <label><input type="checkbox" name="evidence" /> Explained the evidence</label>
         <label><input type="checkbox" name="tradeoff" /> Explained a service trade-off</label>
-        <button disabled={!code}>Record group</button>
+        <button disabled={!code || rows.length >= 500}>Record group</button>
       </fieldset>
     </form>
     <p>These anonymous rows disappear on reload. Save the CSV before leaving. The suggested level is a teaching aid. Step down for a guided start or unclear reasoning. Step up after an independent win with both explanations. Otherwise repeat at the same level.</p>
@@ -73,6 +63,7 @@ export function Workshop() {
     </div>
     <button disabled={!rows.length} onClick={() => exportResults(rows)}>Save observations as CSV</button>
     <button disabled={!rows.length} onClick={() => setRows(rows.slice(0, -1))}>Undo last group</button>
+    <OrganisationReport rows={rows} replace={setRows} />
     <button onClick={() => window.print()}>Print educator pack</button>
   </section>;
 }
