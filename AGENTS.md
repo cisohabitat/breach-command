@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Investigation trace (0.14.0) shows recorded turn discoveries only. Never draw links from hidden techniques or later evidence. Preserve the standard chain and accessible labels. Keep pressure cues tied to published thresholds, motion brief and optional, and notes text-only.
+
 Campaign rival records (0.13.0) count only completed, unseeded Campaign wins and losses. Never infer outcomes from historical actorSightings. Keep the 65 rapport rest bonus in result settlement. The team review and specialist stories load together on demand.
 
 Adaptive opponents (0.12.0, session 25, BC15) read the last two plans

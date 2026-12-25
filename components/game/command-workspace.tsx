@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import { CommandEvent } from "@/components/game/command-event";
 import { EndState } from "@/components/game/end-state";
@@ -6,7 +6,7 @@ import { ResponsePanel } from "@/components/game/response-panel";
 import { SectorBoard } from "@/components/game/sector-board";
 import { SectorSetPiece } from "@/components/game/sector-set-piece";
 import { SectorOperationalScene, SectorSituation } from "@/components/game/living-incident";
-import { attacks, getLead, stages } from "@/lib/advanced-game";
+import { attacks, getLead, stages, type Game } from "@/lib/advanced-game";
 import { campaignRoutes } from "@/lib/phase9";
 import type { GameSession } from "@/hooks/use-game-session";
 import { useMessages } from "@/hooks/use-messages";
@@ -74,6 +74,7 @@ export function CommandWorkspace({ session }: { session: GameSession }) {
             );
           })}
         </ol>
+        {game.turns.length > 0 && <InvestigationTrace game={game} />}
       </section>
 
       <section className="situation-log" hidden={activeWorkspace !== "command"} aria-labelledby="situation-heading">
@@ -89,4 +90,33 @@ export function CommandWorkspace({ session }: { session: GameSession }) {
       </section>
     </>
   );
+}
+
+// The historical trace is separate from the current evidence sheet. A later
+// finding never fills a gap in an earlier check, even out of stage order.
+function InvestigationTrace({ game }: { game: Game }) {
+  const { t, say } = useMessages("commandWorkspace");
+  const [position, setPosition] = useState<number | null>(null);
+  const last = game.turns.length;
+  const index = Math.min(position ?? last, last);
+  const turn = game.turns[index - 1];
+  const known = new Set(game.turns.slice(0, index).flatMap(item => [item.revealed, item.injectReveal]));
+  const visible = stages.map((_, stage) => attacks.find(item => item.stage === stage && known.has(item.id)));
+  const status = t("checkOf", { index, last });
+  return <details className="incident-trace" onToggle={event => { if (!event.currentTarget.open) setPosition(null); }}>
+    <summary>{t("trace")}</summary>
+    <div className="trace-track" aria-hidden="true">
+      {visible.map((item, i) => <span key={i} data-found={!!item}>{item ? <Check size={16} /> : i + 1}</span>)}
+    </div>
+    <label>{status}
+      <input type="range" min={1} max={last} value={index} disabled={last === 1} aria-label={t("selectCheck")} aria-valuetext={status}
+        onChange={event => setPosition(event.target.valueAsNumber === last ? null : event.target.valueAsNumber)} />
+    </label>
+    <div aria-live="polite" aria-atomic="true">
+      <strong>{t("deskNote")}</strong>
+      <p>{turn.injectReveal ? t("extraFinding") : turn.revealed ? t("confirmedNote") : turn.success ? t("boundedNote") : t("failedNote")}</p>
+      <p>{say(turn.narrative)}</p>
+      <ol>{visible.map((item, i) => <li key={i}>{stages[i].name} · {item?.title ?? t("unknownTechnique")}</li>)}</ol>
+    </div>
+  </details>;
 }

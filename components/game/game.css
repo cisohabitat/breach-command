@@ -7265,3 +7265,68 @@ span.effect-list>span.effect.pace.worse>em {
     display:none;
   }
 }
+.incident-trace {
+  border-block-end:1px solid var(--line);
+  padding-block:12px;
+  overflow-wrap:anywhere;
+}
+.incident-trace summary {
+  cursor:pointer;
+  padding-block:8px;
+}
+.incident-trace input {
+  display:block;
+  width:100%;
+  min-height:44px;
+  accent-color:var(--text-heading);
+}
+.incident-trace ol {
+  list-style:decimal;
+  padding-inline-start:22px;
+}
+.trace-track {
+  display:flex;
+  justify-content:space-between;
+  margin-block:12px;
+  background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;
+}
+.trace-track span {
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#171b20;
+  color:#f1ece1;
+  border:1px dashed;
+}
+.trace-track [data-found=true] {
+  color:#171b20;
+  background:#f1ece1;
+  border-style:solid;
+}
+.game-screen[data-pressure] .game-heading {
+  box-shadow:inset 0 2px #ee907d;
+  background:linear-gradient(#ee907d17,transparent);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .trace-track [data-found=true],.chain-sheet .confirmed .chain-technique,.game-screen[data-pressure] .game-heading {
+    animation:case-arrival var(--motion-base) ease-out;
+  }
+  .resolution-won>.story-art,.campaign-finale {
+    animation:case-light var(--motion-readout) ease-out;
+  }
+  .resolution-lost>.story-art {
+    animation:case-close var(--motion-readout) ease-out;
+  }
+}
+@keyframes case-arrival {
+  from { opacity:.6; }
+}
+@keyframes case-light {
+  from { filter:brightness(.5) saturate(.4); }
+}
+@keyframes case-close {
+  from { clip-path:inset(0 0 95%); }
+  to { clip-path:inset(0); }
+}

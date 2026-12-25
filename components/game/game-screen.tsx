@@ -73,7 +73,7 @@ export function GameScreen({ session }: { session: GameSession }) {
   const sectorAlert = getSectorAlert(game);
 
   return (
-    <main className={`game-screen sector-theme-${game.scenario}`} id="main-content">
+    <main data-pressure={!ended && (game.impact >= IMPACT_CRITICAL || game.objectiveProgress >= OBJECTIVE_IMMINENT || game.continuity <= CONTINUITY_AT_RISK) || undefined} className={`game-screen sector-theme-${game.scenario}`} id="main-content">
       <section className="game-heading">
         <div className="game-identity">
           {/* Each separator travels with the segment after it, so a breadcrumb that

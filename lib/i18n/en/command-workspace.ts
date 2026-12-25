@@ -3,6 +3,14 @@ import { catalogue } from "../catalogue.ts";
 // The strings of components/game/command-workspace.tsx (app/page.tsx for page), loaded with it.
 export const commandWorkspaceMessages = catalogue({
   commandWorkspace: {
+    "trace": "Trace the investigation",
+    "checkOf": "Check {index} of {last}",
+    "selectCheck": "Review check",
+    "deskNote": "Captain’s log",
+    "extraFinding": "A separate report confirmed a stage. Keep its source distinct from the check.",
+    "confirmedNote": "We have a confirmed stage. The order we found it in does not establish the order of events.",
+    "boundedNote": "The check held up, but it added no stage. Keep the other explanations open.",
+    "failedNote": "Keep the current reading provisional. Check an independent source before ruling it out.",
     "currentIntelligence": "Current intelligence",
     "nextAction": "Next action",
     "openInvestigate": "Open Investigate ",
