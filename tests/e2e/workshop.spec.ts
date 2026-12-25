@@ -6,7 +6,7 @@ for (const width of [320, 820]) {
   test(`facilitator worksheet generates a case, scores observations and exports anonymous groups at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/educators", { waitUntil: "networkidle" });
-    const kit = page.locator(".workshop");
+    const kit = page.getByRole("region", { name: "Facilitator worksheet" });
     const number = kit.getByLabel("Exercise number");
     await number.fill("0");
     await expect(kit.getByText("Record group")).toBeDisabled();

@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Shared-device tabletop (0.20.0) is an optional local educator activity alongside the single-player campaign. No accounts, network sessions or stored votes. Keep role prompts hidden between seats and discard individual votes after each round. See tests/tabletop.test.ts.
+
 Operator analysis (0.19.0) reuses anticipatedPlan for past and current checks. Use only recorded plans, public operator profile and rules. Keep simulations out of Expert, legacy and Training sessions. See tests/adaptation.test.ts.
 
 Strategic command (0.18.0) spends one reserve per distinct completed case. Preserve reservesSpent on every campaign update and validate backups. Shared seeds and ongoing operations never change. See tests/strategy.test.ts.
