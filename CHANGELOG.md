@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.15.0, 25 December 2026
+
+- Add local Daily and Weekly leaderboards, first-attempt achievements, performance summaries and shareable reports under Your record.
+- Compare reports for the same challenge on one device without accounts or uploading results.
+
 ## 0.14.0, 25 December 2026
 
 - Follow confirmed stages on a live investigation timeline. Scrub through the evidence available after each check and read the captain’s assessment.

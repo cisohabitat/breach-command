@@ -513,3 +513,27 @@ test("a campaign review opens a rival file and reports team morale", async ({ pa
   await expect(team).toContainText("Team morale");
   await expect(team).toContainText("opened a file");
 });
+
+test("challenge boards compare a daily result locally and export a text report", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const setup = { mode: "daily" as const, seed: 412, specialist: "hunter" as const, scenario: 0, difficulty: "operational" as const };
+  const code = encodeChallenge(setup);
+  const data = JSON.stringify([{ ...setup, code, at: 123456, score: 91, stages: 4, turns: 6, hypothesis: 8, outcome: "won" }]);
+  await page.addInitScript(record => {
+    localStorage.setItem("breach-command.tutorial-complete", "true");
+    localStorage.setItem("breach-command.ledger", record);
+  }, data);
+  await page.goto("/play", { waitUntil: "networkidle" });
+  await page.getByText("Challenge boards and achievements").click();
+  const board = page.getByRole("region", { name: "Your record" });
+  await expect(board).toContainText("Win with 90 points · Earned");
+  await board.getByText("Share or compare").click();
+  await board.getByLabel("Paste a result for this code").fill(code + " / won / 84 / 6");
+  await expect(board).toContainText("Your result ranks higher");
+  const saved = page.waitForEvent("download");
+  await board.getByRole("button", { name: "Download result report" }).click();
+  expect((await saved).suggestedFilename()).toBe("breach-command-result.txt");
+  await board.getByRole("button", { name: "Weekly", exact: true }).click();
+  await expect(board).toContainText("Finish a challenge");
+  expect(await page.evaluate(() => localStorage.getItem("breach-command.ledger"))).toBe(data);
+});

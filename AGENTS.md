@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Challenge boards (0.15.0) read the local ledger. Validate current codes against mode, scenario and difficulty, rank the first retained attempt, and exclude exercises. Imported comparisons are ephemeral, unverified and never mutate scores, achievements or campaign progress. Load board code only when opened.
+
 Investigation trace (0.14.0) shows recorded turn discoveries only. Never draw links from hidden techniques or later evidence. Preserve the standard chain and accessible labels. Keep pressure cues tied to published thresholds, motion brief and optional, and notes text-only.
 
 Campaign rival records (0.13.0) count only completed, unseeded Campaign wins and losses. Never infer outcomes from historical actorSightings. Keep the 65 rapport rest bonus in result settlement. The team review and specialist stories load together on demand.

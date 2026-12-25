@@ -3,6 +3,7 @@ import { catalogue } from "../catalogue.ts";
 // The strings of components/game/briefing-screen.tsx (app/page.tsx for page), loaded with it.
 export const briefingScreenMessages = catalogue({
   briefingScreen: {
+    challengeBoards: "Challenge boards and achievements",
     "soloTabletop": "A solo incident-response tabletop",
     "firstGoal": "First goal: establish the four-stage chain and complete the response.",
     "youHaveThe": "You have the incident.",

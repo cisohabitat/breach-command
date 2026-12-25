@@ -19,12 +19,15 @@ import { register, type MessageKey } from "@/lib/i18n";
 
 register(briefingScreenMessages);
 
+const ChallengeBoard = dynamic(() => import("./challenge-board").then(module => module.ChallengeBoard), { ssr: false });
+
 const DiscardDialog = dynamic(() => loadGame().then(m => m.DiscardDialog), { ssr: false });
 
 // What each stage of the chain answers, in the words a newcomer would ask it.
 const stageQuestions: readonly MessageKey[] = ["briefingScreen.howTheyGot", "briefingScreen.whereTheyWent", "briefingScreen.howTheyStay", "briefingScreen.whatLeavesAnd"];
 
 export function BriefingScreen({ session }: { session: GameSession }) {
+  const [boardOpen, setBoardOpen] = useState(false);
   const { t, rich, say, locale } = useMessages("briefingScreen");
   const {
     campaign, assignmentCampaign, currentAct, currentStory, currentRoute, finalEnding,
@@ -107,6 +110,10 @@ export function BriefingScreen({ session }: { session: GameSession }) {
               <span className="field-label">{t("yourRecord")}</span>
               <p>{t("operation2Plural", { count: ledger.length })}{t("recordedWonOr", { count: ledger.filter(entry => entry.outcome !== "lost").length })}{t("accuracyOver", { count: trend.recentCount, recent: trend.recent ?? "" })}{trend.before === null ? "" : t("againstOverThe", { before: trend.before })}.</p>
               <button className="text-action" onClick={() => downloadText("breach-command-record.csv", ledgerCsv(ledger, index => scenarios[index].title), "text/csv")}>{t("downloadRecord")}</button>
+              <details onToggle={event => setBoardOpen(event.currentTarget.open)}>
+                <summary>{t("challengeBoards")}</summary>
+                {boardOpen && <ChallengeBoard entries={ledger} download={downloadText} />}
+              </details>
             </section>
           );
         })()}
