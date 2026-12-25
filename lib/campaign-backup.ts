@@ -10,6 +10,7 @@ export function isCampaignBackup(value: unknown, cases = 10): boolean {
   if (!Array.isArray(record.completed) || !record.completed.every(id => Number.isInteger(id) && id >= 0 && id < cases)
     || new Set(record.completed).size !== record.completed.length || !number(record.xp)
     || !number(record.operations) || !Number.isInteger(record.operations)) return false;
+  if (record.reservesSpent !== undefined && (!Number.isInteger(record.reservesSpent) || !number(record.reservesSpent, record.completed.length))) return false;
   for (const field of ["leadershipTrust", "readiness", "streak", "unresolvedThreads"] as const) {
     if (record[field] !== undefined && !number(record[field], field === "leadershipTrust" || field === "readiness" ? 100 : Number.MAX_SAFE_INTEGER)) return false;
   }
