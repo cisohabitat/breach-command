@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Operator analysis (0.19.0) reuses anticipatedPlan for past and current checks. Use only recorded plans, public operator profile and rules. Keep simulations out of Expert, legacy and Training sessions. See tests/adaptation.test.ts.
+
 Strategic command (0.18.0) spends one reserve per distinct completed case. Preserve reservesSpent on every campaign update and validate backups. Shared seeds and ongoing operations never change. See tests/strategy.test.ts.
 
 Parallel incidents (0.17.0, session 26, BC16) uses one final setup draw only in parallel mode. Keep orders in turn plans, validate their sequence on resume and use parallelRead for public clues, including Bot decisions. Never reveal a later finding in an earlier report. Test with tests/parallel.test.ts.

@@ -4,6 +4,10 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.19.0, 25 December 2026
+
+- Briefing now includes an optional operator analysis. Compare the two plans behind each diversion, review its actual roll modifier and test a plan against an active diversion.
+
 ## 0.18.0, 25 December 2026
 
 - Strategic command gives one reserve per distinct cleared case. Invest between operations in readiness, leadership trust or resolving lingering access. The allocation survives backup and restore.
