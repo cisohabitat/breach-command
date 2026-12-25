@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Strategic command (0.18.0) spends one reserve per distinct completed case. Preserve reservesSpent on every campaign update and validate backups. Shared seeds and ongoing operations never change. See tests/strategy.test.ts.
+
 Parallel incidents (0.17.0, session 26, BC16) uses one final setup draw only in parallel mode. Keep orders in turn plans, validate their sequence on resume and use parallelRead for public clues, including Bot decisions. Never reveal a later finding in an earlier report. Test with tests/parallel.test.ts.
 
 Facilitator worksheet (0.16.0) keeps anonymous observations in tab memory only. Generate exercise codes through encodeChallenge. Keep CSV fields bounded and free of names and free text. Suggestions are a teaching rubric, not measured player difficulty. Rerun the phone, tablet, accessible print and challenge tests on changes.

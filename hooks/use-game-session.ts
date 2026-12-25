@@ -205,6 +205,19 @@ export function useGameSession() {
     return stored !== null && campaignReadable(stored) ? parseCampaign(stored, scenarios.length) : campaignRef.current;
   }
 
+  async function invest(update: (state: CampaignState) => CampaignState) {
+    const release = await claimOperation();
+    if (!release) return false;
+    try {
+      const before = freshCampaign();
+      const updated = update(before);
+      if (updated === before || !writeStored(CAMPAIGN_KEY, JSON.stringify(updated))) return false;
+      campaignRef.current = updated;
+      setCampaign(updated);
+      return true;
+    } finally { release(); }
+  }
+
   function freshLedger() {
     return readStored(LEDGER_KEY) !== null ? readLedger(scenarios.length) : ledger;
   }
@@ -1124,7 +1137,7 @@ export function useGameSession() {
     currentStory,
     currentRouteId,
     currentRoute,
-    assignmentCampaign,
+    assignmentCampaign, invest, previewReproducible,
     previewVariant,
     finalEnding,
     challengeCode,

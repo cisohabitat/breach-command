@@ -19,6 +19,7 @@ import { register, type MessageKey } from "@/lib/i18n";
 
 register(briefingScreenMessages);
 
+const Strategy = dynamic(() => import("./strategy"), { ssr: false });
 const ChallengeBoard = dynamic(() => import("./challenge-board").then(module => module.ChallengeBoard), { ssr: false });
 
 const DiscardDialog = dynamic(() => loadGame().then(m => m.DiscardDialog), { ssr: false });
@@ -178,6 +179,7 @@ export function BriefingScreen({ session }: { session: GameSession }) {
               ? t("campaignStandingLeadership")
               : <>{t("thisOperationS", { reward: gameModes[mode].reward })}{mode === "daily" ? t("dailyOperationIs") : ""}</>}</p>
           </div>
+          {mode === "campaign" && !savedSession && !session.previewReproducible && campaign.completed.length > 0 && <Strategy session={session} />}
           <div className="challenge-console">
             <div><span className="eyebrow">{t("scenarioCode")}</span><button onClick={generateSeed}><RefreshCw size={14} />{t("newSeed")}</button></div>
             <code>{challengeCode ?? t("preparingCode")}</code>

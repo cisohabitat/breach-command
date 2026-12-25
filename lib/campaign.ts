@@ -25,6 +25,7 @@ export function handoverMessage(id: Handover) {
 }
 
 export type CampaignState = {
+  reservesSpent?: number;
   handover?: Handover;
   completed: number[];
   xp: number;
@@ -115,6 +116,7 @@ export function parseCampaign(raw: string | null, cases = 10): CampaignState {
     const value = parseSaveJson(raw) as Partial<CampaignState>;
     const posture = numericRecord(value.commandPosture);
     return {
+      ...(Number.isSafeInteger(value.reservesSpent) && value.reservesSpent! > 0 ? { reservesSpent: Math.min(cases, value.reservesSpent!) } : {}),
       ...(isHandover(value.handover) ? { handover: value.handover } : {}),
       // Each case once and only cases that exist: eleven copies of case 0 read as
       // a finished campaign after one operation, and then refused to export.
@@ -392,6 +394,7 @@ export function recordCampaignResult(current: CampaignState, game: Game, score: 
   }
   return {
     ...rivals,
+    ...(current.reservesSpent ? { reservesSpent: current.reservesSpent } : {}),
     ...(handover ? { handover } : {}),
     completed,
     xp: current.xp + reward,
