@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.11.1, 24 December 2026
+
+- Keep the opening instruction above the captain’s report and give Assume command its own space. Start the academy with the incident lead.
+- Compare two plausible objectives using observations after the second and third confirmed stages. Retain explicit guidance in Training outside Expert.
+
 ## 0.11.0, 24 December 2026
 
 - Track residual risk across the three response choices and warn before a recovery that leaves access open.

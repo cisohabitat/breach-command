@@ -8,7 +8,7 @@ See [the atlas guide](public/art/icons/README.md) for its layout and provenance.
 Breach Command is a public, single-player incident-response card game played against a rule-based computer Incident Captain. Its scenarios, wording, characters, systems and presentation are original and fictional.
 
 Play the current release at [breach-command.vercel.app](https://breach-command.vercel.app).
-See the [release notes for 0.11.0](CHANGELOG.md#0110-24-december-2026).
+See the [release notes for 0.11.1](CHANGELOG.md#0111-24-december-2026).
 
 **Safe recovery.** Each response starts at zero residual risk. A low-risk
 choice removes one point down to zero, a moderate choice adds one and a high
@@ -180,7 +180,7 @@ The player takes command of one of ten fictional cyber incidents. Each operation
 4. Reveal four hidden attack stages before the investigation window closes.
 5. Balance evidence preservation, intervention and essential-service continuity.
 6. Compare action-record references in selected findings; assess a causal link or mark it not established, then test that judgement.
-7. Declare and revise a case theory for the adversary objective, then test it against causal evidence.
+7. Compare the two possible objectives after two confirmed stages. A third stage adds a stronger clue. Training names the objective unless you select Expert. Declare and revise a case theory for the adversary objective, then test it against causal evidence.
 8. Execute containment, assurance and recovery decisions, then review the reconstructed incident.
 
 The Investigate column keeps a standing summary of what the team already knows — the incident timeline, the observations the captain has released, the stages confirmed so far and the one signal still unverified — so an operation above Training, where the teaching prompts stop, does not open on four routes and nothing else.

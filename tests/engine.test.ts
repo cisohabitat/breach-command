@@ -546,3 +546,20 @@ test("gives each difficulty its own allowance of free turns", () => {
     assert.equal(getScoreBreakdown({...game,turns}).investigation,22,`${difficulty} charges the turn after`);
   }
 });
+
+test("intent observations distinguish two fixed candidates without naming the answer outside Training", () => {
+  const game = baseline();
+  const two = { ...game, revealed: game.chain.slice(0, 2), objective: "espionage" as const };
+  const read = en(getObjectiveRead(two));
+  const other = en(getObjectiveRead({ ...two, objective: "exfiltration" }));
+  assert.match(read.title, /^Compare /);
+  assert.equal(read.title, other.title);
+  assert.notEqual(read.detail, other.detail);
+  assert.equal(read.confidence, "MODERATE");
+  const three = en(getObjectiveRead({ ...two, revealed: game.chain.slice(0, 3) }));
+  assert.equal(three.confidence, "HIGH");
+  assert.equal(three.title, read.title);
+  assert.notEqual(three.detail, read.detail);
+  assert.doesNotMatch(en(getObjectiveRead({ ...two, difficulty: "training" })).title, /^Compare /);
+  assert.equal(en(getObjectiveRead({ ...two, difficulty: "training", mode: "expert" })).title, read.title);
+});

@@ -19,7 +19,7 @@ export const missionBriefingDialogMessages = catalogue({
     "assumeCommand": "Assume command",
     "theOperationEnds2": "{plain} The operation ends if it reaches zero.",
     "formBc1002": "Form BC-100 <span>/</span> Mission brief, case {scenario}",
-    "strongYourFirst": "<strong>Your first move</strong>Assume command, open Investigate and choose a working reading. Then run a source that can test it at this stage.",
+    "strongYourFirst": "<strong>Your first move</strong>Open Investigate. Pick an explanation, then choose a source that can test it.",
   },
   commandWorkspace: {
     "campaignRoute": "Campaign route",
