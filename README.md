@@ -8,7 +8,7 @@ See [the atlas guide](public/art/icons/README.md) for its layout and provenance.
 Breach Command is a public, single-player incident-response card game played against a rule-based computer Incident Captain. Its scenarios, wording, characters, systems and presentation are original and fictional.
 
 Play the current release at [breach-command.vercel.app](https://breach-command.vercel.app).
-See the [release notes for 0.15.0](CHANGELOG.md#0150-25-december-2026).
+See the [release notes for 0.16.0](CHANGELOG.md#0160-25-december-2026).
 
 **Safe recovery.** Each response starts at zero residual risk. A low-risk
 choice removes one point down to zero, a moderate choice adds one and a high
@@ -76,9 +76,10 @@ automated coverage; independent practitioner sign-off remains separate.
 Dice browser checks wait for the procedure sheet's native entry animation
 before freezing the test clock, then inspect the real throw and its cleanup.
 
-After the cargo-source correction, a fresh 9,000-operation simulation records
-95.9% / 89.0% / 73.7% wins at Training / Operational / Crisis. These measure the
-Bot Commander on seeded standard incidents, not human completion rates.
+In 9,000 seeded standard incidents on 0.16.0, the Bot Commander won 93.7% at
+Training, 85.8% at Operational and 65.7% at Crisis. Human completion rates
+remain unmeasured for this release. See the [workshop guide](docs/educators/README.md)
+and [independent newcomer protocol](docs/playtests/PROTOCOL.md).
 
 The title artwork fills the viewport on desktop, iPad and phone, cropping its edges as needed. Tall phones use a dedicated composition with extra sky and terrace space to keep the embedded logo fully visible. Its tagline reads “DETECT · CONTAIN · RESPOND · RECOVER.” The entry button and release/build label remain within the screen's safe area as browser controls resize the view.
 
@@ -227,6 +228,7 @@ Procedure checks use a d20, but evidence-led reasoning now carries more weight t
 - **Rival history and morale:** Open Campaign and team in a review to see your record against the incident group, how your decisions shaped the next chapter and the team’s outlook. With rapport of 65 or more, winning against a returning group restores one extra fatigue point in an ordinary campaign. The final chapter reflects trust and team development.
 - **Investigation timeline:** In Command, open the investigation trace and drag or use arrow keys to revisit each check. The stage markers and captain’s note use only what was confirmed by that check. The live case stays unchanged.
 - **Challenge boards:** Open Your record on the assignment screen. Daily and Weekly rank the first recorded attempt for each current-version code in your last 500 operations. Wins rank first, then score, then fewer checks. Save a result as a text report, or paste a friend’s result for a temporary comparison. Shared results are self-reported and never earn rewards.
+- **Facilitator worksheet:** At [/educators](https://breach-command.vercel.app/educators), choose a common case, difficulty and exercise number. Share the code with participants, record anonymous observations and export CSV results before closing the tab. Suggested follow-ups are teaching prompts based on the facilitator’s observations. No human playtest data ships with the game.
 - **Distinct adaptive adversaries:** recurring threat groups have signature mechanics, learn from procedure use, hypotheses and command posture, and can move to less-exposed routes. Outside Training, after every third check the opponent looks for a repeated scope or intensity in your last two checks. When both repeat, the group’s habits determine which one it anticipates. Watch for an unverified lead in the action sheet. Repeating the flagged setting costs one point on the next roll. Changing it adds one. The diversion expires after that check and never counts as evidence. Operations saved before 0.12.0 keep their original rules.
 - **Progressive attribution:** threat-group identity is withheld until the evidence supports behavioural, suspected, probable and attributed confidence levels.
 - **Focused command workspace:** Command, Investigate and Briefing views keep the immediate decision, analytical work and supporting context separate without removing information. The three readouts that decide an operation — business impact, service integrity and adversary progress — sit together above the workspaces, and the investigation window reads as context under the incident title. First-time guidance names the next move and links directly to the relevant workspace. Guidance is tiered: guided reflection offers strategic prompts and Expert disables guidance entirely. Training prompts the next step in the reasoning — record a reading, test it with one of its own evidence sources, revise it when those sources come back empty, compare two findings once you hold them — and surfaces the observation behind the next unconfirmed stage so the opening hypothesis is a judgement rather than a guess. It never names the source to click, so it cannot contradict what the cards say.

@@ -13,3 +13,27 @@ outcome. It gives the answer away, which the review says beside the button.
 
 To change a question or a difficulty's description, edit `lib/educators.ts`;
 both the page and the sheet follow.
+
+## Running a repeatable workshop
+
+1. Open the facilitator worksheet in its own tab. Choose the case, level
+   and exercise number. The code fixes the incident, specialist and rolls.
+   Have each team load the same code on a separate device. Check that the
+   version on each device matches.
+2. Ask each team to appoint a duty lead, a service owner and an evidence
+   recorder. Rotate roles on the second run. Use fictional details only.
+3. Before intervening, record whether the team can start unaided. Ask for
+   the evidence behind a revised reading and one service cost they would
+   accept. Record only demonstrated skills. Mark an interrupted attempt
+   as stopped and discuss the interruption before changing difficulty.
+4. Save the anonymous CSV before closing or refreshing the tab. Compare
+   groups on the same code. Separate first attempts from known replays,
+   drills and stopped sessions. Look for a common point of confusion
+   before treating a low win rate as a difficulty problem.
+5. With a new exercise number, try the suggested level and repeat the
+   questions. Use the suggestions as a starting point for instruction.
+   They do not adjust live game settings or assess employee performance.
+
+For independent newcomer testing use the [playtest protocol](../playtests/PROTOCOL.md)
+and [observation template](../playtests/TEMPLATE.md). A coached workshop
+and automated simulations cannot establish newcomer completion rates.

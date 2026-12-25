@@ -7271,6 +7271,7 @@ span.effect-list>span.effect.pace.worse>em {
   overflow-wrap:anywhere;
 }
 .incident-trace summary {
+  min-height:44px;
   cursor:pointer;
   padding-block:8px;
 }
