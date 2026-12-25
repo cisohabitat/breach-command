@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Switch } from "@/components/ui/switch";
 import { getAdversaryRead, OWN_SOURCE_BONUS, procedureById } from "@/lib/advanced-game";
 import type { GameSession } from "@/hooks/use-game-session";
@@ -8,6 +9,7 @@ import { register } from "@/lib/i18n";
 import { DecisionCarry } from "./decision-carry";
 
 register(briefingWorkspaceMessages);
+const Intelligence = dynamic(() => import("./intelligence"), { ssr: false });
 
 export function BriefingWorkspace({ session }: { session: GameSession }) {
   const { t, rich, say } = useMessages("briefingWorkspace");
@@ -40,6 +42,7 @@ export function BriefingWorkspace({ session }: { session: GameSession }) {
         <div className="guided-inline"><label htmlFor="guided-game">{game.mode === "expert" ? t("guidanceDisabledIn") : t("guidedReflection")}</label><Switch id="guided-game" checked={guided} disabled={game.mode === "expert"} onCheckedChange={setGuided} /></div>
         <div className="guided-inline"><label htmlFor="fast-game">{t("briefingScreen.fastResolution")}</label><Switch id="fast-game" checked={fastResolve} onCheckedChange={setFastResolve} /></div>
         <div className="adversary-read"><span className="eyebrow">{t("actorModel")}</span><p>{say(getAdversaryRead(game))}</p></div>
+        {activeWorkspace === "briefing" && game.adaptiveRules && game.difficulty !== "training" && game.mode !== "expert" && <Intelligence key={game.turns.length} game={game} />}
         <DecisionCarry game={game} />
       </section>
 

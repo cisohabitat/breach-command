@@ -1,3 +1,4 @@
+import { operatorRead } from "../lib/intelligence.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { availableIn, getLead, getModifierBreakdown, newGame, playTurn, proceduresFor, resolveCommand, resolveDecision, resolveSetPiece, type Game } from "../lib/advanced-game.ts";
@@ -53,4 +54,19 @@ test("varying both plan settings prevents the read, varying one leaves only the 
   assert.equal(getModifierBreakdown(game, "network", { scope: "enterprise", intensity: "rapid" }).adaptation?.value, 1);
   game.turns[2].plan.intensity = "rapid";
   assert.equal(anticipatedPlan(game), undefined);
+});
+
+test("operator rehearsal matches actual modifiers without using hidden routes or changing plans", () => {
+  const game = ready();
+  const original = JSON.stringify(game);
+  const proc = proceduresFor(game).find(p => !availableIn(game, p.id))!.id;
+  for (const scope of ["enterprise", "focused"] as const) {
+    const plan = { scope, intensity: "balanced" as const };
+    const read = operatorRead(game, plan);
+    assert.deepEqual(read, operatorRead({ ...game, chain: [] }, plan));
+    assert.equal(read.active!.repeated ? -1 : 1, getModifierBreakdown(game, proc, plan).adaptation!.value);
+    const after = playTurn(game, proc, 10, plan);
+    assert.deepEqual(operatorRead(after, plan).history, [{ check: 4, axis: "scope", repeated: scope === "focused" }]);
+  }
+  assert.equal(JSON.stringify(game), original);
 });
