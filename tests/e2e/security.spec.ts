@@ -16,7 +16,10 @@ test("production policy permits play and blocks external connections", async ({ 
   });
   await page.getByRole("button", { name: /Begin investigation/i }).click();
   await page.getByRole("button", { name: /Assume command/i }).click();
-  await expect(page.locator(".situation-log.lead-log")).toBeVisible();
+  const lead = page.getByText("Current intelligence", { exact: true });
+  await expect(lead).toHaveCount(1);
+  await expect(lead).toBeVisible();
+  await expect(page.locator(".tutorial-next p")).not.toBeEmpty();
   expect(await page.evaluate(() => (window as unknown as { policyViolations: string[] }).policyViolations)).toEqual([]);
   expect(await page.evaluate(() => fetch("https://example.invalid/security-check").then(() => true, () => false))).toBe(false);
   await expect.poll(() => page.evaluate(() => (window as unknown as { policyViolations: string[] }).policyViolations)).toContain("connect-src");
