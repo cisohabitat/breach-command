@@ -105,7 +105,7 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
     scenario,
     comparisonVersion: 2,
     scoringVersion: 2,
-    ...(legacyRules ? {} : { rulesVersion: 2 as const, recoveryRules: 1 as const }),
+    ...(legacyRules ? {} : { rulesVersion: 2 as const, recoveryRules: 1 as const, adaptiveRules: 1 as const }),
     ...(setup.seed == null ? {} : { challengeVersion: CHALLENGE_VERSION }),
     difficulty,
     chain: scenarios[scenario].choices.map(options => options[random(options.length)]),
@@ -494,6 +494,10 @@ export function playTurn(game: Game, procedure: string, forcedRoll?: number, pla
     incident: { impact: impactChange - (revealed ? 1 : (success ? 3 : 10) + scope.impact + intensity.impact) + (g.specialist === "communications" ? 2 : 0), continuity: continuityChange - (success ? 0 : -1) + (plan.intensity === "exhaustive" ? sector.exhaustiveContinuity : 0), sector: sectorSpecific, objective: objectiveSpecific },
   }) : undefined;
   // Reports and saved history describe the movement after the meters' limits.
+  if (breakdown.adaptation) {
+    const reaction = breakdown.adaptation.value < 0 ? transitionMsg("adversary.predicted") : transitionMsg("adversary.diverted");
+    narrative = transitionMsg("adversary.withReaction", { event: narrative, reaction });
+  }
   g.turns.push({ ...(movement ? { movement } : {}), number, procedure, raw, modifier, planningBonus, total, success, revealed, narrative, inject, injectReveal, impactChange: g.impact - game.impact, continuityChange: g.continuity - game.continuity, adversaryEvent, hypothesis: g.hypothesis, plan, specialistBonus, parts, sectorChange: g.sectorHealth - game.sectorHealth, objectiveChange: g.objectiveProgress - game.objectiveProgress, hypothesisTarget, hypothesisMatched, discriminating, windfall: !!revealed && revealed !== hypothesisTarget });
   if (breached(g)) settle(g, "lost");
   else if (exerciseEnd) settle(g, "exercise");

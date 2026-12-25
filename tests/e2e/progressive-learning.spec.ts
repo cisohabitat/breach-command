@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { availableIn, newGame, playTurn, proceduresFor, resolveDecision, resolveSetPiece, setHypothesis } from "../../lib/advanced-game";
+import { availableIn, newGame, playTurn, proceduresFor, resolveCommand, resolveDecision, resolveSetPiece, setHypothesis } from "../../lib/advanced-game";
 import { openWithSave, pendingDecisionGame, twoStagesGame } from "./fixtures";
 
 const resumeAxe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -329,4 +329,20 @@ test("a chosen response reports actual changes before the roll disclosure", asyn
   await expect(feedback.locator(".effect-list")).toBeVisible();
   expect(await feedback.evaluate(element => element.getBoundingClientRect().top < document.querySelector(".report-layout")!.getBoundingClientRect().top)).toBe(true);
   await expect(feedback.locator("details")).toHaveJSProperty("open", false);
+});
+
+test("a repeated plan exposes a diversion and changing scope updates the preview", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let game = twoStagesGame();
+  game.adversaryProfile = "ghost";
+  game = playTurn(game, proceduresFor(game).find(p => !availableIn(game, p.id))!.id, 1);
+  if (game.pendingCommand) game = resolveCommand(game, "a");
+  if (game.pendingSetPiece) game = resolveSetPiece(game, "a");
+  await openWithSave(page, game, false, { voice: false, sound: false });
+  await page.getByRole("button", { name: /^Resume “/ }).click();
+  await page.locator(".procedure-card:not(:disabled)").first().click();
+  const warning = page.locator(".action-sheet [role=status]").filter({ hasText: "Unverified lead" });
+  await expect(warning).toContainText("Plan anticipated");
+  await page.getByRole("group", { name: "Scope", exact: true }).getByRole("button", { name: /^Enterprise/ }).click();
+  await expect(warning).toContainText("Pattern broken");
 });

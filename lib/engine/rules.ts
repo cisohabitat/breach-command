@@ -255,6 +255,17 @@ export function carriedLabel(sources: CarriedSource[], value: number): Message {
   return sum === value ? ruleMsg("source.together", { list }) : ruleMsg("source.capped", { list, sum: signed(sum) });
 }
 
+// The operator reviews the last pair of plans every third check. Only
+// repeated choices can be anticipated. No draw or hidden route is involved.
+export function anticipatedPlan(game: Game) {
+  const n = game.turns.length;
+  if (!game.adaptiveRules || game.difficulty === "training" || !n || n % 3) return;
+  const a = game.turns[n - 2].plan, b = game.turns[n - 1].plan;
+  const prefersScope = ["broker", "lantern", "sentinel", "ghost"].includes(game.adversaryProfile);
+  if (a.scope === b.scope && (prefersScope || a.intensity !== b.intensity)) return "scope";
+  if (a.intensity === b.intensity) return "intensity";
+}
+
 export function getModifierBreakdown(game: Game, procedure: string, plan: ProcedurePlan = { scope: "focused", intensity: "balanced" }) {
   const specialist = specialists[game.specialist];
   const focusNode = infrastructureTopologies[game.scenario].nodes.find(node => node.id === game.focusedNode);
@@ -278,7 +289,17 @@ export function getModifierBreakdown(game: Game, procedure: string, plan: Proced
     { label: ref(`procedureIntensities.${plan.intensity}.title`), value: procedureIntensities[plan.intensity].modifier, detail: lit(procedureIntensities[plan.intensity].description) },
     { label: ruleMsg("part.expert"), value: game.mode === "expert" ? -1 : 0, detail: ruleMsg("rules.expertOperationsResolve") },
   ];
-  return { parts, total: parts.reduce((sum, part) => sum + part.value, 0) };
+  const axis = anticipatedPlan(game);
+  if (axis) {
+    const repeat = game.turns.at(-1)!.plan[axis] === plan[axis];
+    const signal = lit(getAdversaryProfile(game).unverifiedSignal);
+    parts.push({
+      label: repeat ? ruleMsg("part.anticipated") : ruleMsg("part.countered"),
+      value: repeat ? -1 : 1,
+      detail: axis === "scope" ? ruleMsg("rules.scopeBait", { signal }) : ruleMsg("rules.intensityBait", { signal }),
+    });
+  }
+  return { parts, adaptation: axis ? parts.at(-1) : undefined, total: parts.reduce((sum, part) => sum + part.value, 0) };
 }
 
 export const stageOf = (id: string) => attacks.find(attack => attack.id === id)?.stage ?? -1;

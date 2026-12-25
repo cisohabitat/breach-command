@@ -4,7 +4,7 @@ import { objectiveTheory } from "../phase9.ts";
 import { objectiveForScenario, adversaryObjectives, sectorSystems, specialists, type SpecialistId } from "../command-systems.ts";
 import { decisionChoices, decisionLanguageFor, decisionText, decisionTitles, inSentence, sectorDecisionTerms } from "./content.ts";
 import { type DecisionChoice, type DecisionOption, type DiscriminatingRead, type Game, type GuidanceLevel, type HypothesisStanding, type KnownFacts, type LossCause, type ReadingOdds, type SectorRead, type TrainingPrompt } from "./types.ts";
-import { responseRisk, availableIn, carryModifier, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, hypothesisSources, procedureById, proceduresFor, stageOf } from "./rules.ts";
+import { anticipatedPlan, responseRisk, availableIn, carryModifier, crisisRerouteTarget, getAdversaryProfile, getMapActionEffect, hypothesisSources, procedureById, proceduresFor, stageOf } from "./rules.ts";
 import { infrastructureTopologies } from "../phase8.ts";
 import { lit, msg, ref, scopedMsg, type Message } from "../i18n/message.ts";
 import { getEvidenceAssessment } from "../evidence-assessment.ts";
@@ -83,7 +83,8 @@ export function getLead(game: Game) {
   // playtest chose its stage-2 reading beside the stage-1 lead.
   const index = Math.min(scenario.leads.length - 1, Math.max(Math.floor(game.turns.length / 3), game.revealed.length));
   const reaction = game.adversaryEvent ? readsMsg("latestDevelopment", { event: game.adversaryEvent }) : "";
-  const decoy = game.turns.length >= 2 ? readsMsg("unverifiedSignal", { unverifiedSignal: lit(getAdversaryProfile(game).unverifiedSignal) }) : "";
+  const showSignal = game.adaptiveRules && game.difficulty !== "training" ? anticipatedPlan(game) : game.turns.length >= 2;
+  const decoy = showSignal ? readsMsg("unverifiedSignal", { unverifiedSignal: lit(getAdversaryProfile(game).unverifiedSignal) }) : "";
   return readsMsg("lead", { lead: lit(scenario.leads[index]), reaction, decoy });
 }
 
