@@ -110,7 +110,7 @@ export function BriefingScreen({ session }: { session: GameSession }) {
               <span className="field-label">{t("yourRecord")}</span>
               <p>{t("operation2Plural", { count: ledger.length })}{t("recordedWonOr", { count: ledger.filter(entry => entry.outcome !== "lost").length })}{t("accuracyOver", { count: trend.recentCount, recent: trend.recent ?? "" })}{trend.before === null ? "" : t("againstOverThe", { before: trend.before })}.</p>
               <button className="text-action" onClick={() => downloadText("breach-command-record.csv", ledgerCsv(ledger, index => scenarios[index].title), "text/csv")}>{t("downloadRecord")}</button>
-              <details onToggle={event => setBoardOpen(event.currentTarget.open)}>
+              <details className="record-boards" onToggle={event => setBoardOpen(event.currentTarget.open)}>
                 <summary>{t("challengeBoards")}</summary>
                 {boardOpen && <ChallengeBoard entries={ledger} download={downloadText} />}
               </details>

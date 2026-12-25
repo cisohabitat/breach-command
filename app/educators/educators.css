@@ -60,4 +60,62 @@
     padding:0;
     background:#fff;
   }
+  .workshop button {
+    display:none;
+  }
+  .workshop fieldset,.workshop li {
+    break-inside:avoid;
+  }
+}
+.workshop {
+  overflow-wrap:anywhere;
+}
+.workshop fieldset {
+  min-inline-size:0;
+  border:1px solid #8a8478;
+  padding:12px;
+  margin-block:16px;
+}
+.workshop label {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  min-height:44px;
+  flex-wrap:wrap;
+  margin-block:6px;
+}
+.workshop select,.workshop input:not([type=checkbox]),.workshop button {
+  max-width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:8px;
+  background:#fffdf7;
+  color:#1d1b18;
+  border:1px solid;
+  font:inherit;
+}
+.workshop input[type=checkbox] {
+  width:22px;
+  height:22px;
+  accent-color:#1d1b18;
+}
+.workshop button {
+  margin-block:6px;
+  margin-inline-end:6px;
+  background:#1d1b18;
+  color:#fffdf7;
+  cursor:pointer;
+}
+.workshop button:disabled {
+  cursor:default;
+  color:#4a463e;
+  background:transparent;
+}
+.workshop :focus-visible {
+  outline:3px solid #15577b;
+  outline-offset:2px;
+}
+.workshop code {
+  user-select:all;
+  font-weight:600;
 }

@@ -95,6 +95,15 @@ export function CommandWorkspace({ session }: { session: GameSession }) {
 // The historical trace is separate from the current evidence sheet. A later
 // finding never fills a gap in an earlier check, even out of stage order.
 function InvestigationTrace({ game }: { game: Game }) {
+  const { t } = useMessages("commandWorkspace");
+  const [open, setOpen] = useState(false);
+  return <details className="incident-trace" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{t("trace")}</summary>
+    {open && <CheckHistory game={game} />}
+  </details>;
+}
+
+function CheckHistory({ game }: { game: Game }) {
   const { t, say } = useMessages("commandWorkspace");
   const [position, setPosition] = useState<number | null>(null);
   const last = game.turns.length;
@@ -103,8 +112,7 @@ function InvestigationTrace({ game }: { game: Game }) {
   const known = new Set(game.turns.slice(0, index).flatMap(item => [item.revealed, item.injectReveal]));
   const visible = stages.map((_, stage) => attacks.find(item => item.stage === stage && known.has(item.id)));
   const status = t("checkOf", { index, last });
-  return <details className="incident-trace" onToggle={event => { if (!event.currentTarget.open) setPosition(null); }}>
-    <summary>{t("trace")}</summary>
+  return <>
     <div className="trace-track" aria-hidden="true">
       {visible.map((item, i) => <span key={i} data-found={!!item}>{item ? <Check size={16} /> : i + 1}</span>)}
     </div>
@@ -118,5 +126,5 @@ function InvestigationTrace({ game }: { game: Game }) {
       <p>{say(turn.narrative)}</p>
       <ol>{visible.map((item, i) => <li key={i}>{stages[i].name} · {item?.title ?? t("unknownTechnique")}</li>)}</ol>
     </div>
-  </details>;
+  </>;
 }

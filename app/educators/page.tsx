@@ -3,6 +3,7 @@ import Link from "next/link";
 import { difficulties } from "@/lib/advanced-game";
 import { glossaryTerms, plainLanguage } from "@/lib/glossary";
 import { debriefQuestionSets, difficultyTeaches } from "@/lib/educators";
+import { Workshop } from "./workshop";
 import "./educators.css";
 
 export const metadata: Metadata = {
@@ -27,6 +28,8 @@ export default function EducatorPack() {
         <li><strong>Review, ten minutes.</strong> Each group opens its after-action review and reads its four plain sentences and the turn-by-turn ledger.</li>
         <li><strong>Debrief, twenty to thirty minutes.</strong> Use one of the question sets below, chosen by how the groups did. The facilitator sheet has the whole chain, each stage’s MITRE ATT&amp;CK technique, and the set that fits its outcome.</li>
       </ol>
+
+      <Workshop />
 
       <h2>What each difficulty teaches</h2>
       <dl>
