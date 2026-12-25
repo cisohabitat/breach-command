@@ -1,12 +1,31 @@
 import { SPECIALIST_EXHAUSTED_AT } from "./command-systems.ts";
-import type { Game } from "./engine/types.ts";
+import type { Game, Handover } from "./engine/types.ts";
 import { registerContent } from "./i18n/content/registry.ts";
 import { lit, msg, scopedMsg, type Message } from "./i18n/message.ts";
 import { parseSaveJson } from "./safe-json.ts";
 
 export const CAMPAIGN_KEY = "breach-command.campaign";
 
+export function isHandover(value: unknown): value is Handover {
+  return value === "reentry" || value === "backlog" || value === "inspection";
+}
+
+// One follow-up at a time. A failed recovery takes precedence over service
+// debt, which in turn takes precedence over outstanding verification.
+export function recoveryHandover(game: Game): Handover | undefined {
+  if (game.mode !== "campaign" || game.seed !== null || !game.recoveryRules || game.responseChoices.length !== 3) return;
+  if (game.status === "lost") return "reentry";
+  if (game.status !== "won") return;
+  if (game.continuity < 60) return "backlog";
+  if (game.responseChoices[2] === "patch" && game.responseChoices[1] !== "verify") return "inspection";
+}
+
+export function handoverMessage(id: Handover) {
+  return id === "reentry" ? msg("campaign.reentry") : id === "backlog" ? msg("campaign.backlog") : msg("campaign.inspection");
+}
+
 export type CampaignState = {
+  handover?: Handover;
   completed: number[];
   xp: number;
   bestScores: Record<string, number>;
@@ -94,6 +113,7 @@ export function parseCampaign(raw: string | null, cases = 10): CampaignState {
     const value = parseSaveJson(raw) as Partial<CampaignState>;
     const posture = numericRecord(value.commandPosture);
     return {
+      ...(isHandover(value.handover) ? { handover: value.handover } : {}),
       // Each case once and only cases that exist: eleven copies of case 0 read as
       // a finished campaign after one operation, and then refused to export.
       completed: Array.isArray(value.completed) ? [...new Set(value.completed.filter(id => Number.isInteger(id) && id >= 0 && id < cases))] : [],
@@ -183,6 +203,7 @@ export function campaignChanges(before: CampaignState, after: CampaignState, gam
   const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : "±"}${Math.abs(value)}`;
   const lines: Message[] = [];
   if (before === after && isRehearsal(before, game)) return [changeMsg("rehearsal")];
+  if (game.mode === "campaign" && game.seed === null && after.handover) lines.push(handoverMessage(after.handover));
   const trust = { change: signed(after.leadershipTrust - before.leadershipTrust), now: after.leadershipTrust, score };
   lines.push(game.status === "won" ? changeMsg("trustWon", trust) : game.status === "exercise" ? changeMsg("trustDrill", trust) : changeMsg("trustLost", trust));
   const readiness = { change: signed(after.readiness - before.readiness), now: after.readiness };
@@ -352,7 +373,9 @@ export function recordCampaignResult(current: CampaignState, game: Game, score: 
   const actorSightings = { ...current.actorSightings, [game.adversaryProfile]: (current.actorSightings[game.adversaryProfile] ?? 0) + 1 };
   const bond = current.specialistBonds[game.specialist] ?? 35;
   const specialistBonds = { ...current.specialistBonds, [game.specialist]: Math.max(0, Math.min(100, bond + (won ? (score >= 82 ? 8 : 5) : drill ? 3 : 2) - (game.specialistFatigue >= 6 ? 2 : 0))) };
+  const handover = game.mode === "campaign" && game.seed === null ? recoveryHandover(game) : current.handover;
   return {
+    ...(handover ? { handover } : {}),
     completed,
     xp: current.xp + reward,
     bestScores: { ...current.bestScores, [String(game.scenario)]: Math.max(prior, score) },

@@ -94,6 +94,7 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
   const routeImpact = mode === "campaign" && campaignRoute === "breakwater" ? -4 : 0;
   const routeContinuity = mode !== "campaign" ? 0 : campaignRoute === "breakwater" ? -4 : campaignRoute === "common-ground" ? 3 : 0;
   const routeObjective = mode === "campaign" && campaignRoute === "watchtower" ? 5 : 0;
+  const handover = mode === "campaign" && setup.seed == null ? setup.handover : undefined;
   const startingImpact = difficulties[difficulty].startImpact + (mode === "escalation" ? 12 : 0) - (campaignTier >= 2 ? 5 : 0) + threads * 2 + (campaignTrust < 35 ? 5 : campaignTrust >= 75 ? -3 : 0) + variant.impact + routeImpact;
   const startingContinuity = 100 + (campaignTier >= 3 ? 5 : 0) + (campaignReadiness >= 60 ? 3 : campaignReadiness < 30 ? -5 : 0) + variant.continuity + routeContinuity;
   // Service starts at full, so every bonus to it was clamped away unless a
@@ -117,8 +118,8 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
     nextModifierSources: [],
     injectDeck: recentLast(shuffle(injects.map((_, i) => i), random), index => injects[index].id, remembered.injects),
     status: "playing",
-    impact: clamp(startingImpact - continuitySurplus),
-    continuity: clamp(startingContinuity),
+    impact: clamp(Math.max(0, startingImpact - continuitySurplus) + (handover === "inspection" ? 4 : 0)),
+    continuity: clamp(Math.min(100, startingContinuity) - (handover === "backlog" ? 6 : 0)),
     pendingDecision: null,
     decisions: [],
     responseChoices: [],
@@ -140,7 +141,7 @@ export function newGame(scenario: number, difficulty: Difficulty = "operational"
     sectorHealth: mode === "escalation" ? 88 : 100,
     sectorHistory: [],
     objective: objectiveForScenario(scenario, random(2)),
-    objectiveProgress: clamp((mode === "escalation" ? 18 : 5) + (difficulty === "crisis" ? 8 : 0) + threads * 3 + variant.objective + routeObjective),
+    objectiveProgress: clamp((mode === "escalation" ? 18 : 5) + (difficulty === "crisis" ? 8 : 0) + threads * 3 + variant.objective + routeObjective + (handover === "reentry" ? 5 : 0)),
     campaignTier,
     focusedNode: infrastructureTopologies[scenario].nodes[1].id,
     evidence: [],

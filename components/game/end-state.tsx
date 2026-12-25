@@ -1,3 +1,4 @@
+import { handoverMessage, recoveryHandover } from "@/lib/campaign";
 import { StoryArt } from "./story-art";
 import { useRef, useState } from "react";
 import { getLossReason, getOperationalLabel, getResultSummary, getShareCard, type Game } from "@/lib/advanced-game";
@@ -22,6 +23,8 @@ export function EndState({ session }: { session: GameSession }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useRecoverFocus(heading, game?.status);
   if (!game) return null;
+  const followUp = !session.botRun && recoveryHandover(game);
+  const handover = followUp && <p>{say(handoverMessage(followUp))}</p>;
   const loss = getLossReason(game);
   const openDebrief = () => setDebrief(true);
   const voice = !session.botRun && (game.status === "won" || game.status === "lost" || game.status === "exercise")
@@ -38,6 +41,7 @@ export function EndState({ session }: { session: GameSession }) {
           <div>
             <h2 ref={heading} tabIndex={-1} data-awaiting-heading>{expert ? t("clearedInExpert2", { outcomeTitle: outcome ? say(withForm(outcome.title, "lower")) : "undefined" }) : outcome && say(outcome.title)}</h2>
             <p>{expert ? t("noClueStanding") : ""}{outcome && say(outcome.detail)}{t("impactIsAnd", { impact: game.impact, getOperationalLabel: getOperationalLabel(game).toLowerCase(), continuity: game.continuity })}</p>
+            {handover}
           </div>
           <button className="primary-button" onClick={openDebrief}>{t("ending.openReview")}</button>
         </div>
@@ -63,6 +67,7 @@ export function EndState({ session }: { session: GameSession }) {
           <div>
             <h2 ref={heading} tabIndex={-1} data-awaiting-heading>{say(loss.title)}.</h2>
             <p>{say(loss.detail)} {loss.cause === "window" ? "" : t("of4Stages", { revealed: game.revealed.length })}{t("impactStandsAt2", { impact: game.impact })}</p>
+            {handover}
           </div>
           <button className="secondary-button" onClick={openDebrief}>{t("ending.reviewRecord")}</button>
         </div>

@@ -2,7 +2,8 @@ import { useRef } from "react";
 import dynamic from "next/dynamic";
 import { useRecoverFocus } from "@/hooks/use-recover-focus";
 import { CONTINUITY_AT_RISK } from "@/hooks/use-meter-pulse";
-import { getOperationalLabel, responseOptionsFor, type Game, meterEffect } from "@/lib/advanced-game";
+import { getOperationalLabel, resolveResponse, responseOptionsFor, type Game, meterEffect } from "@/lib/advanced-game";
+import { recoveryHandover, handoverMessage } from "@/lib/campaign";
 import { responseRisk } from "@/lib/engine/rules";
 import { EffectList } from "@/components/game/effect-list";
 import { useMessages } from "@/hooks/use-messages";
@@ -13,7 +14,7 @@ import { register } from "@/lib/i18n";
 register(responsePanelMessages);
 const ConfidenceReflection = dynamic(() => import("./learning").then(module => module.ConfidenceReflection, () => () => null), { ssr: false });
 
-export function ResponsePanel({ game, onChoose, reflectionEnabled = false, operation = "", onLearningSaveFailure }: { game: Game; onChoose: (choice: string) => void; reflectionEnabled?: boolean; operation?: string; onLearningSaveFailure?: () => void }) {
+export function ResponsePanel({ game, practice, onChoose, reflectionEnabled = false, operation = "", onLearningSaveFailure }: { game: Game; practice: boolean; onChoose: (choice: string) => void; reflectionEnabled?: boolean; operation?: string; onLearningSaveFailure?: () => void }) {
   const { t, say } = useMessages("responsePanel");
   const remember = useRef<((choice: string) => boolean) | null>(null);
   const choose = (choice: string) => {
@@ -53,9 +54,13 @@ export function ResponsePanel({ game, onChoose, reflectionEnabled = false, opera
           {/* Numbered ruled rows: the option and what it does on the left, its
               terms and its exact effect in a column on the right. Three equal
               cards with an arrow in the corner read as a feature grid. */}
-          {options.map((option, index) => <button key={option.id} onClick={() => choose(option.id)}><b className="option-no">{index + 1}</b><span className="option-main"><strong>{option.title}</strong><span>{option.description}</span><span className="option-terms-line">{t("disruptionConfidenceResidual", { disruption: say(level(option.disruption)), confidence: say(withForm(level(option.confidence), "lower")), residual: say(withForm(level(option.residual), "lower")) })}</span>
+          {options.map((option, index) => {
+            const followUp = !practice && phase === "recovery" && recoveryHandover(resolveResponse(game, option.id));
+            return <button key={option.id} onClick={() => choose(option.id)}><b className="option-no">{index + 1}</b><span className="option-main"><strong>{option.title}</strong><span>{option.description}</span><span className="option-terms-line">{t("disruptionConfidenceResidual", { disruption: say(level(option.disruption)), confidence: say(withForm(level(option.confidence), "lower")), residual: say(withForm(level(option.residual), "lower")) })}</span>
             {game.recoveryRules && phase === "recovery" && responseRisk(game, option.id) >= 4 && <strong>{t("unsafe")}</strong>}
-          </span><span className="option-effects"><OptionEffect game={game} impact={option.impact} continuity={option.continuity} /></span></button>)}
+            {followUp && <small>{say(handoverMessage(followUp))}</small>}
+          </span><span className="option-effects"><OptionEffect game={game} impact={option.impact} continuity={option.continuity} /></span></button>;
+          })}
         </div>
       </div>
     </section>

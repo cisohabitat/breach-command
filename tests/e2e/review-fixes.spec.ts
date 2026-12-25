@@ -80,9 +80,12 @@ test("a warned recovery leaves access open and the debrief explains the loss", a
   await expect(page.locator(".response-panel")).toContainText("Residual risk 2.");
   await buttons.nth(2).click();
   await expect(buttons.nth(2)).toContainText("This choice loses the operation");
+  await expect(buttons.nth(2)).toContainText("Re-entry watch");
   await expect(buttons.first()).not.toContainText("This choice loses the operation");
   await buttons.nth(2).click();
   await expect(page.locator(".resolution-lost")).toContainText("Access survived recovery");
+  await expect(page.locator(".resolution-lost")).toContainText("Re-entry watch");
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "{}").handover, CAMPAIGN_KEY)).toBe("reentry");
   await page.locator(".resolution-lost button").first().click();
   await expect(page.locator(".debrief-dialog")).toContainText("Residual risk reached 4");
   await expect(page.locator(".score-card")).toContainText("Leadership");

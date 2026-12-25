@@ -194,7 +194,10 @@ export type Game = {
   recoveryRules?: 1;
 };
 
+export type Handover = "reentry" | "backlog" | "inspection";
+
 export type GameSetup = {
+  handover?: Handover;
   mode?: GameMode;
   specialist?: SpecialistId;
   campaignTier?: number;

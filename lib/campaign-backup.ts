@@ -1,3 +1,5 @@
+import { isHandover } from "./campaign.ts";
+
 // Importing replaces existing progress. Reject damage before local migration
 // can silently repair it into a new campaign. Load only when restoring a backup.
 export function isCampaignBackup(value: unknown, cases = 10): boolean {
@@ -19,6 +21,7 @@ export function isCampaignBackup(value: unknown, cases = 10): boolean {
     const entries = record[field];
     if (entries !== undefined && (!Array.isArray(entries) || !entries.every(id => typeof id === "string"))) return false;
   }
+  if (record.handover !== undefined && !isHandover(record.handover)) return false;
   const ladder = record.ladder;
   if (ladder !== undefined && (!object(ladder) || !Object.entries(ladder).every(([key, rungs]) => /^\d+$/.test(key)
     && Array.isArray(rungs) && rungs.every(id => ["crisis", "steady", "accurate", "swift", "tired", "expert"].includes(id))))) return false;

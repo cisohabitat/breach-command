@@ -6,6 +6,6 @@
   "crisis win rate": 63.3,
   "crisis mean score": 60.5,
   "command repeats within an act": 0,
-  "inject repeats within an act": 0,
-  "crisis repeats within an act": 1.3
+  "inject repeats within an act": 0.3,
+  "crisis repeats within an act": 0.7
 }

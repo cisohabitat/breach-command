@@ -89,7 +89,7 @@ for (let run = 0; run < campaigns; run++) {
     const scenario = nextCase(campaign, scenarios.length);
     const route = routeForCampaign(campaign);
     const act = campaignAct(campaign.completed.length).number;
-    const game = play(newGame(scenario, "operational", random, { mode: "campaign", campaignTier: campaignTier(campaign.xp), readiness: campaign.readiness, leadershipTrust: campaign.leadershipTrust, unresolvedThreads: campaign.unresolvedThreads, campaignRoute: route, variant: incidentVariant(scenario, route, random(100000)), seed: null, recentCommands: campaign.recentCommands, recentInjects: campaign.recentInjects, recentCrises: campaign.recentCrises }));
+    const game = play(newGame(scenario, "operational", random, { mode: "campaign", campaignTier: campaignTier(campaign.xp), readiness: campaign.readiness, leadershipTrust: campaign.leadershipTrust, unresolvedThreads: campaign.unresolvedThreads, handover: campaign.handover, campaignRoute: route, variant: incidentVariant(scenario, route, random(100000)), seed: null, recentCommands: campaign.recentCommands, recentInjects: campaign.recentInjects, recentCrises: campaign.recentCrises }));
     const met = { command: game.commandHistory.map(item => item.event as string), inject: game.turns.flatMap(turn => turn.inject ? [turn.inject.id] : []), crisis: game.setPieceHistory.map(item => item.event as string) };
     const record = (seen[act] ??= { command: [], inject: [], crisis: [] });
     for (const kind of ["command", "inject", "crisis"] as const) {
