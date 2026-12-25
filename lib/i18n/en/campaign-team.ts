@@ -1,0 +1,21 @@
+import { catalogue } from "../catalogue.ts";
+export const campaignTeamMessages = catalogue({ campaignTeam: {
+  rapport: "Team after-action note, rapport with {name} {bond} of 100",
+  record: "{name} · {wins} campaign wins, {losses} losses",
+  first: "The team has opened a file on this group. Future campaign encounters will be compared with this one.",
+  ahead: "Your previous work is paying off. The team has turned the group’s recurring habits into a briefing for new investigators.",
+  behind: "The group has outpaced the team. A partner has asked for an independent review of the next finding.",
+  even: "The record is tied. Two analysts are reviewing the cases side by side for a missed connection.",
+  watching: "Your observation logs gave partners a timeline. They have agreed to compare new reports before acting.",
+  acting: "Your early interventions closed routes quickly. Service owners have asked for a joint recovery rehearsal.",
+  shared: "You balanced observation and intervention. The duty team now pairs an investigator with a service owner.",
+  rest: "At 65 rapport, winning a repeat encounter restores one extra fatigue point. Fatigue now {fatigue} of 6.",
+  morale: "Team morale",
+  tired: "Strained. The next shift has asked for relief.",
+  steady: "Steady. The team is ready for another assignment.",
+  strong: "Confident. Your specialists are ready to mentor another shift.",
+  ending: "After the last incident",
+  rebuild: "The response office stays open under external oversight. Rebuilding trust becomes its first assignment.",
+  mentors: "Your specialists take over the training programme. The next rotation starts with a team of its own.",
+  rotation: "The team hands the duty log to a fresh shift and schedules a review of the unresolved work.",
+} });

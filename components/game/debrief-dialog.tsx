@@ -9,7 +9,7 @@ import { FacilitatorSheet } from "@/components/game/facilitator-sheet";
 import { OWN_SOURCE_BONUS, adversaryObjectives, attackMitre, countRevisions, mitreUrl, attacks, getAdversaryProfile, getBeginnerReview, getCounterfactuals, getHypothesisLedger, getLossReason, recommendNext, getOperationalLabel, getScoreRows, getRecoveryRemainder, resolveDecision, decisionChoices, gameModes, hypotheses, infrastructureTopologies, inSentence, procedureIntensities, procedureScopes, procedureById, responseOptionsFor, responseOptionScore, scenarios, sectorSystems, stages, meterEffect, type Game } from "@/lib/advanced-game";
 import { namedSpecialists } from "@/lib/phase8";
 import { campaignRoutes, routeForCampaign, routeReason } from "@/lib/phase9";
-import { specialistArc, specialistReaction } from "@/lib/specialist-notes";
+
 import { nextCase, unlockedCapabilities } from "@/lib/campaign";
 import type { GameSession } from "@/hooks/use-game-session";
 import { returnFocusToAwaiting } from "@/hooks/use-recover-focus";
@@ -22,6 +22,7 @@ import dynamic from "next/dynamic";
 import { reviewChoices } from "@/lib/review-choices";
 
 const CaptainDebrief = dynamic(() => import("./captain-debrief-player").then(module => module.CaptainDebrief, () => UnavailableVoice), { ssr: false });
+const CampaignTeam = dynamic(() => import("./campaign-team").then(module => module.CampaignTeam, () => () => null), { ssr: false });
 const LearningReview = dynamic(() => import("./learning").then(module => module.LearningReview, () => () => null), { ssr: false });
 function UnavailableVoice() {
   const { t } = useMessages("debriefDialog");
@@ -297,7 +298,7 @@ export function DebriefDialog({ session }: { session: GameSession }) {
             {!!campaignChange.length && <section className="campaign-change"><span className="eyebrow">{t("whatThisOperation")}</span><ul>{campaignChange.map((line, index) => <li key={index}>{say(line)}</li>)}</ul>{game.mode === "campaign" && <p>{t("route2", { campaignRoutesTitle: campaignRoutes[routeForCampaign(campaign)].title, routeReason: say(routeReason(campaign)) })}</p>}</section>}
             <section className="capability-review"><span className="eyebrow">{t("campaignCapabilities")}</span>{unlockedCapabilities(campaign.xp).map(item => <div key={item.title} className={item.unlocked ? "unlocked" : "locked"}><strong>{item.title}</strong><span>{item.unlocked ? item.detail : t("unlocksAtCampaign", { at: item.at, xp: campaign.xp, itemDetail: item.detail })}</span></div>)}</section>
             <section className="campaign-consequences"><div><span>{t("leadershipTrust")}</span><strong>{t("of1004", { leadershipTrust: campaign.leadershipTrust })}</strong></div><div><span>{t("readiness")}</span><strong>{t("of1005", { readiness: campaign.readiness })}</strong></div><div><span>{t("winStreak")}</span><strong>{campaign.streak}</strong></div></section>
-            <section className="specialist-reaction"><span className="eyebrow">{t("teamAfterAction2", { namedSpecialistsName: namedSpecialists[game.specialist].name, specialistBonds: campaign.specialistBonds[game.specialist] ?? 35 })}</span><p>{say(specialistReaction(game.specialist, game.status !== "lost", outcome.breakdown.total, campaign.specialistBonds[game.specialist] ?? 35))}</p>{specialistArc(game.specialist, campaign.specialistBonds[game.specialist] ?? 35) && <p className="specialist-arc">{specialistArc(game.specialist, campaign.specialistBonds[game.specialist] ?? 35)}</p>}</section>
+            {debrief && !session.botRun && <CampaignTeam game={game} campaign={campaign} score={outcome.breakdown.total} />}
             <section className="mastery-panel"><div><span className="eyebrow">{t("scenarioMastery")}</span><strong>{campaign.mastery[String(game.scenario)] ? t("masteryOf3", { mastery: campaign.mastery[String(game.scenario)] }) : t("notYetEarned")}</strong></div><p>{t("masteryIs1For")}</p></section>
           </details>
           {finalEnding && <section className="campaign-finale"><div><span className="eyebrow">{t("finalCommandBriefing")}</span><h3>{finalEnding.title}</h3><p>{say(finalEnding.detail)}</p></div></section>}

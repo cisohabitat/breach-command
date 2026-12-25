@@ -1,5 +1,7 @@
 # Breach Command contributor instructions
 
+Campaign rival records (0.13.0) count only completed, unseeded Campaign wins and losses. Never infer outcomes from historical actorSightings. Keep the 65 rapport rest bonus in result settlement. The team review and specialist stories load together on demand.
+
 Adaptive opponents (0.12.0, session 25, BC15) read the last two plans
 after checks 3, 6 and 9 and so on. Use anticipatedPlan and the shared
 modifier breakdown, never the hidden route or a fresh draw. A profile

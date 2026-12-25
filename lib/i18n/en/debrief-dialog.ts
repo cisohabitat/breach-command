@@ -136,7 +136,6 @@ export const debriefDialogMessages = catalogue({
     "route2": "Route: {campaignRoutesTitle}. {routeReason}",
     "of1004": "{leadershipTrust} of 100",
     "of1005": "{readiness} of 100",
-    "teamAfterAction2": "Team after-action note, rapport with {namedSpecialistsName} {specialistBonds} of 100",
     "of4Stages2Plural": { one: "{revealed} of 4 stages, {count} revision", other: "{revealed} of 4 stages, {count} revisions" },
     "finding2Plural": { one: "{count} finding", other: "{count} findings" },
     "formBc3002": "Form BC-300 <span>/</span> <span2>After-action review</span2>",
