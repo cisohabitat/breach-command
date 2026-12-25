@@ -40,3 +40,8 @@ actual clamped comparison effects. Its canonical opening exercises the new
 model; versions 10–20 retain the legacy comparison model without invented
 references. `tests/correlation-records.test.ts` covers provenance and effects
 validation, round trips, independent rewards and clamped reward consumption.
+
+Version 25 adds adaptiveRules to new operations. Earlier saves retain their
+original plans and modifiers. The canonical opening ends one check before
+the first possible diversion. See tests/adaptation.test.ts for the active
+diversion round trip and the version 24 migration.

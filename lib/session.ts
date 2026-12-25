@@ -18,7 +18,7 @@ export { isCampaignBackup } from "./campaign-backup.ts";
 // 22: completion/testing-aware scoring, recorded meter calculations and
 // decision-time context. Older operations retain their original score rules.
 // 23: rules version 2 (lib/engine/types.ts). Older operations keep their rules.
-export const SESSION_VERSION = 24;
+export const SESSION_VERSION = 25;
 
 // A stored sentence: a message from version 19, or an older save's English,
 // kept as the player read it.
@@ -114,6 +114,8 @@ export function parseSession(raw: string): SavedSession | null {
     if (Number(parsed.version) > SESSION_VERSION) return null;
     const game = parsed.game as Game;
     if (game.comparisonVersion !== undefined && game.comparisonVersion !== 2) return null;
+    if ((parsed.version ?? 0) < 25) delete game.adaptiveRules;
+    if (game.adaptiveRules !== undefined && game.adaptiveRules !== 1) return null;
     if ((parsed.version ?? 0) < 24) delete game.recoveryRules;
     if (game.recoveryRules !== undefined && game.recoveryRules !== 1) return null;
     if (game.scoringVersion !== undefined && game.scoringVersion !== 2) return null;

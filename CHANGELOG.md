@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.12.0, 25 December 2026
+
+- Opponents outside Training can anticipate repeated investigation plans. The action sheet shows how to counter a diversion and the report explains its effect on the roll.
+- Issue BC15 challenge codes. Session version 25 preserves the rules of operations started before this release.
+
 ## 0.11.2, 24 December 2026
 
 - Preview the next campaign incident’s starting conditions during recovery. Re-entry watch, service backlog and integrity review each affect a different meter.

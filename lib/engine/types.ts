@@ -192,6 +192,7 @@ export type Game = {
   rulesVersion?: 2;
   /** Absent on operations begun before session 24. */
   recoveryRules?: 1;
+  adaptiveRules?: 1;
 };
 
 export type Handover = "reentry" | "backlog" | "inspection";

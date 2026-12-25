@@ -57,6 +57,7 @@ export function ActionSheet({ session }: { session: GameSession }) {
       >
         <SheetHeader><SheetTitle>{proc?.title}</SheetTitle><SheetDescription>{proc && <Glossed text={proc.description} />}</SheetDescription></SheetHeader>
         {proc && game && <p className="carried-plan" role="status">{game.turns.length ? t("carriedFromYour") : t("startingPlan")}<strong>{procedureScopes[actionScope].title}{t("scope")}</strong>{t("and")}<strong>{procedureIntensities[actionIntensity].title}{t("analysis")}</strong>. {game.turns.length ? t("theseStaySelected") : t("changeThemIn")}</p>}
+        {breakdown?.adaptation && <p className="relationship-helper" role="status"><strong>{say(describePart(breakdown.adaptation))}. </strong>{say(breakdown.adaptation.detail)}</p>}
         {proc && game && game.mode !== "expert" && (game.scenario === 3 || game.scenario === 9) && <p className="relationship-helper collection-guidance">{sectorSystems[game.scenario].rule}</p>}
         {proc && game && <>
           <div className="action-note"><span className="eyebrow">{t("hypothesisCheck")}</span><p><Glossed text={proc.question} /></p></div>

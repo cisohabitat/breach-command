@@ -29,6 +29,8 @@ export const engineMessages = catalogue({
     "authorisedContinues": "Part of the activity is confirmed as authorised. Business pressure falls and the investigation continues.",
   },
   "engine.adversary": {
+    "predicted": "The operator anticipated your plan. The extra alert was a diversion (−1).",
+    "diverted": "You broke the pattern and sidestepped the diversion (+1).",
     "withReaction": "{event} {reaction}",
     "investigationReaction": "As the investigation becomes detectable, the actor changes an unconfirmed route. This update is not evidence that the team intervened.",
   },
@@ -71,6 +73,8 @@ export const engineMessages = catalogue({
     "comma": "{first}, {rest}",
   },
   "engine.part": {
+    "anticipated": "Plan anticipated",
+    "countered": "Pattern broken",
     "established": "Established",
     "ownSource": "Own source",
     "sinceLastRoll": "Since your last roll",
@@ -392,6 +396,8 @@ export const engineMessages = catalogue({
     "wrongRoute": "{stage} was on the {actualRoute} route, not {predicted}. {note}{windfallNote}",
   },
   "engine.rules": {
+    "scopeBait": "Unverified lead. {signal} Your last two checks used the same scope. Repeat it for −1 or change scope for +1 this check.",
+    "intensityBait": "Unverified lead. {signal} Your last two checks used the same intensity. Repeat it for −1 or change intensity for +1 this check.",
     "covert": "Covert",
     "maneuvering": "Maneuvering",
     "accelerating": "Accelerating",
