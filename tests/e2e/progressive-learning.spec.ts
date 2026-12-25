@@ -346,3 +346,20 @@ test("a repeated plan exposes a diversion and changing scope updates the preview
   await page.getByRole("group", { name: "Scope", exact: true }).getByRole("button", { name: /^Enterprise/ }).click();
   await expect(warning).toContainText("Pattern broken");
 });
+
+test("the investigation trace rewinds public findings without changing the current case", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openWithSave(page, twoStagesGame(), false, { voice: false });
+  await page.getByRole("button", { name: /^Resume “/ }).click();
+  await page.getByRole("button", { name: /^Command/ }).first().click();
+  const trace = page.locator(".incident-trace");
+  await trace.locator("summary").click();
+  const slider = trace.getByRole("slider");
+  await expect(trace.locator("[data-found=true]")).toHaveCount(2);
+  await slider.press("Home");
+  await expect(trace.locator("[data-found=true]")).toHaveCount(1);
+  await expect(page.locator(".chain-sheet .confirmed")).toHaveCount(2);
+  await slider.press("End");
+  await expect(trace.locator("[data-found=true]")).toHaveCount(2);
+  expect(await trace.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+});
