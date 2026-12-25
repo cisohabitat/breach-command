@@ -501,3 +501,15 @@ test("returning after a restore charges the withdrawal and preserves the importe
   await expect(page.locator(".game-screen")).toContainText(scenarios[4].title);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).leadershipTrust, CAMPAIGN_KEY)).toBe(42);
 });
+
+test("a campaign review opens a rival file and reports team morale", async ({ page }) => {
+  await openWithSave(page, responsePhaseGame(), false, { voice: false });
+  await page.getByRole("button", { name: /^Resume “/ }).click();
+  for (let i = 0; i < 3; i++) await page.locator(".response-options > button").first().click();
+  await page.getByRole("button", { name: "Open after-action review" }).click();
+  await page.locator("#debrief-campaign > summary").click();
+  const team = page.locator(".specialist-reaction");
+  await expect(team).toBeVisible();
+  await expect(team).toContainText("Team morale");
+  await expect(team).toContainText("opened a file");
+});

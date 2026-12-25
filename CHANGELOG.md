@@ -4,6 +4,11 @@ Kept by hand, newest first. Each release's version is in `package.json`, shown
 in the footer and in Settings' diagnostics, and tagged `v<version>` by the
 release workflow once Verify passes on `main`. See `docs/RELEASING.md`.
 
+## 0.13.0, 25 December 2026
+
+- Follow recurring opponents and leadership decisions in Campaign and team. Specialists with rapport of 65 or more recover an extra fatigue point after a campaign win against a returning rival.
+- Add a team epilogue to completed campaigns. Earlier sightings stay separate from the new win and loss record.
+
 ## 0.12.0, 25 December 2026
 
 - Opponents outside Training can anticipate repeated investigation plans. The action sheet shows how to counter a diversion and the report explains its effect on the roll.

@@ -37,6 +37,8 @@ export type CampaignState = {
   mastery: Record<string, number>;
   commandPosture: { observe: number; act: number };
   unresolvedThreads: number;
+  rivalWins?: Record<string, number>;
+  rivalLosses?: Record<string, number>;
   actorSightings: Record<string, number>;
   specialistBonds: Record<string, number>;
   routeHistory: string[];
@@ -130,6 +132,8 @@ export function parseCampaign(raw: string | null, cases = 10): CampaignState {
         act: posture.act ?? 0,
       },
       unresolvedThreads: Number.isFinite(value.unresolvedThreads) ? Math.max(0, Number(value.unresolvedThreads)) : 0,
+      ...(value.rivalWins ? { rivalWins: numericRecord(value.rivalWins) } : {}),
+      ...(value.rivalLosses ? { rivalLosses: numericRecord(value.rivalLosses) } : {}),
       actorSightings: numericRecord(value.actorSightings),
       specialistBonds: numericRecord(value.specialistBonds, 100),
       routeHistory: Array.isArray(value.routeHistory) ? value.routeHistory.filter(item => typeof item === "string").slice(-12) : [],
@@ -374,7 +378,20 @@ export function recordCampaignResult(current: CampaignState, game: Game, score: 
   const bond = current.specialistBonds[game.specialist] ?? 35;
   const specialistBonds = { ...current.specialistBonds, [game.specialist]: Math.max(0, Math.min(100, bond + (won ? (score >= 82 ? 8 : 5) : drill ? 3 : 2) - (game.specialistFatigue >= 6 ? 2 : 0))) };
   const handover = game.mode === "campaign" && game.seed === null ? recoveryHandover(game) : current.handover;
+  const rivals: Pick<CampaignState, "rivalWins" | "rivalLosses"> = {};
+  if (current.rivalWins) rivals.rivalWins = current.rivalWins;
+  if (current.rivalLosses) rivals.rivalLosses = current.rivalLosses;
+  if (game.mode === "campaign" && game.seed === null && (won || game.status === "lost")) {
+    const id = game.adversaryProfile;
+    const field = won ? "rivalWins" : "rivalLosses";
+    const returning = current.rivalWins?.[id] || current.rivalLosses?.[id];
+    rivals[field] = { ...current[field], [id]: (current[field]?.[id] ?? 0) + 1 };
+    if (returning && won && specialistBonds[game.specialist] >= 65) {
+      specialistFatigue[game.specialist] = Math.max(0, specialistFatigue[game.specialist] - 1);
+    }
+  }
   return {
+    ...rivals,
     ...(handover ? { handover } : {}),
     completed,
     xp: current.xp + reward,

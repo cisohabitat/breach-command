@@ -184,3 +184,26 @@ test("the campaign tells its story: a director's briefing per act, a development
     assert.equal(new Set(beats).size, 3, `${id} has a request, a disagreement and a change of role`);
   }
 });
+
+test("only ordinary resolved encounters build a rival record and earn experienced recovery", () => {
+  const game = { ...newGame(0, "operational", () => 0), status: "won" as const, specialistFatigue: 4 };
+  const id = game.adversaryProfile;
+  const start = { ...defaultCampaign, specialistBonds: { [game.specialist]: 60 } };
+  const first = recordCampaignResult(start, game, 70);
+  assert.equal(first.rivalWins?.[id], 1);
+  assert.equal(first.specialistFatigue[game.specialist], 3);
+  const second = recordCampaignResult(parseCampaign(JSON.stringify(first)), game, 70);
+  assert.equal(second.rivalWins?.[id], 2);
+  assert.equal(second.specialistFatigue[game.specialist], 2);
+  assert.equal(first.rivalWins?.[id], 1);
+  const lost = recordCampaignResult(first, { ...game, status: "lost" }, 30);
+  assert.equal(lost.rivalLosses?.[id], 1);
+  assert.equal(lost.specialistFatigue[game.specialist], 3);
+  for (const change of [{ seed: 123 }, { mode: "expert" as const }, { status: "exercise" as const }]) {
+    const other = recordCampaignResult(first, { ...game, ...change }, 80);
+    assert.deepEqual(other.rivalWins, first.rivalWins);
+    assert.equal(other.rivalLosses, undefined);
+  }
+  assert.ok(isCampaignBackup(lost));
+  assert.equal(isCampaignBackup({ ...lost, rivalLosses: { ghost: -1 } }), false);
+});

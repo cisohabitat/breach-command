@@ -22,6 +22,10 @@ export function isCampaignBackup(value: unknown, cases = 10): boolean {
     if (entries !== undefined && (!Array.isArray(entries) || !entries.every(id => typeof id === "string"))) return false;
   }
   if (record.handover !== undefined && !isHandover(record.handover)) return false;
+  for (const key of ["rivalWins", "rivalLosses"]) {
+    const counts = record[key];
+    if (counts !== undefined && (!object(counts) || !Object.values(counts).every(n => number(n) && Number.isSafeInteger(n)))) return false;
+  }
   const ladder = record.ladder;
   if (ladder !== undefined && (!object(ladder) || !Object.entries(ladder).every(([key, rungs]) => /^\d+$/.test(key)
     && Array.isArray(rungs) && rungs.every(id => ["crisis", "steady", "accurate", "swift", "tired", "expert"].includes(id))))) return false;
